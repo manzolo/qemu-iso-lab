@@ -336,12 +336,12 @@
         "role": "desktop",
         "release_model": "rolling-desktop",
         "status": "manual",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "manual": "live"
       },
-      "iso": "isos/neon-desktop-20260707-0147.iso",
-      "iso_url": "https://files.kde.org/neon/images/desktop/20260707-0147/neon-desktop-20260707-0147.iso",
-      "iso_size": 3286237184,
+      "iso": "isos/neon-user-desk-20261025-1825.iso",
+      "iso_url": "https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.iso",
+      "iso_size": 3377463296,
       "disk": {
         "path": "artifacts/kde-neon-user/disk.qcow2",
         "size": "32G",
@@ -383,7 +383,7 @@
         }
       },
       "usb_tablet": true,
-      "iso_sha256": "ce5a614082c19bb084d411dbc98ead1ba33af88490568ec97dabaffc761ff205"
+      "iso_sha256": "0ed36989556a7a27bb88296c198f305d5629a294d38f5f1b704047265be31015"
     },
     "void-xfce": {
       "iso": "isos/void-live-x86_64-20250202-xfce.iso",

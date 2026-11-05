@@ -374,9 +374,14 @@
       ]
     },
     "centos-stream-10": {
-      "version": "1.0.2",
-      "fingerprint": "sha256:40c43335ee52f2030dcf6d217fd2399cf98d7ecb5007c9ace80036991ac7e862",
+      "version": "1.0.3",
+      "fingerprint": "sha256:b4f7df40c933ab9873fe84cf5794c672ecec4dbaf229d7ee6ddbc39bb5f41819",
       "history": [
+        {
+          "version": "1.0.3",
+          "date": "2026-11-05",
+          "note": "CentOS Stream 10 boot ISO 20261103.0 (20261013.0 left the mirror)"
+        },
         {
           "version": "1.0.2",
           "date": "2026-10-14",
@@ -1015,9 +1020,14 @@
       ]
     },
     "kde-neon-user": {
-      "version": "1.0.1",
-      "fingerprint": "sha256:bdbaa70199bb7be944b317546eb1a18892aff2b2d96d4bda39bf01448dd2967d",
+      "version": "1.0.2",
+      "fingerprint": "sha256:dedee636e8d074afbb759ad707220b80d32945cddda84a7bc8bb56bfb5af27be",
       "history": [
+        {
+          "version": "1.0.2",
+          "date": "2026-11-05",
+          "note": "KDE neon user image 20261025-1825 under desktop/user/current (the dated directory is gone)"
+        },
         {
           "version": "1.0.1",
           "date": "2026-10-01",

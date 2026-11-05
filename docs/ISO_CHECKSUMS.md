@@ -36,7 +36,7 @@ on 2026-10-07 (not a locally invented pin).
 | `freebsd-installer` | `FreeBSD-14.3-RELEASE-amd64-disc1.iso` | [Manifest](http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/amd64/ISO-IMAGES/14.3/CHECKSUM.SHA256-FreeBSD-14.3-RELEASE-amd64) |
 | `redox` | `redox_desktop_x86_64_2024-09-07_1225_livedisk.iso` (from its `.iso.zst`) | [SHA256SUM](https://static.redox-os.org/releases/0.9.0/x86_64/SHA256SUM), hash of the `.zst` archive in `iso_archive.sha256` |
 | `kali-live` | `kali-linux-2026.2-live-amd64.iso` | [Manifest](https://cdimage.kali.org/kali-2026.2/SHA256SUMS) |
-| `kde-neon-user` | `neon-desktop-20260707-0147.iso` | [Vendor .sha256sum](https://files.kde.org/neon/images/desktop/20260707-0147/neon-desktop-20260707-0147.sha256sum) |
+| `kde-neon-user` | `neon-user-desk-20261025-1825.iso` | [Vendor .sha256sum](https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.sha256sum) (retrieved 2026-11-05: the dated `desktop/<stamp>/` directories are gone, images now live under `desktop/user/current/`) |
 | `kubuntu-24.04` | `ubuntu-24.04.4-live-server-amd64.iso` | [Manifest](https://releases.ubuntu.com/24.04.4/SHA256SUMS) |
 | `linuxmint-cinnamon` | `linuxmint-22.3-cinnamon-64bit.iso` | [Manifest](https://mirrors.edge.kernel.org/linuxmint/stable/22.3/sha256sum.txt) |
 | `lubuntu-24.04` | `ubuntu-24.04.4-live-server-amd64.iso` | [Manifest](https://releases.ubuntu.com/24.04.4/SHA256SUMS) |
@@ -164,7 +164,7 @@ MISSING void-live-x86_64-20250202-xfce.iso
 
 - `kali`: `kali-linux-2026.2-installer-netinst-amd64.iso`, SHA-256 `d32f929dacc48134a31461a09f2160d13ad1d26b820cee920446813ca979b39b`. [Vendor SHA256SUMS](https://cdimage.kali.org/kali-2026.2/SHA256SUMS); fetched through current/SHA256SUMS on 2026-09-13. [Official preseed examples](https://www.kali.org/docs/general-use/kali-preseeding/) and [Xfce answer file](https://gitlab.com/kalilinux/recipes/kali-preseed-examples/-/blob/main/xfce-default.cfg) provide the task selection and mirror.
 
-- `centos-stream-10`: `CentOS-Stream-10-20261013.0-x86_64-boot.iso`, SHA-256 `c07fb80f942051447a5b257fd28eca34e5d27e57dec9be1bb81cc5bee4387b29`. [Vendor SHA256SUM](https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/SHA256SUM), retrieved 2026-10-14 (found by tools/check_iso_urls.py: 20260914.0 left the mirror before 2026-10-01, 20260930.0 before 2026-10-12). The dated ISO may age out of this rolling directory; update URL and vendor checksum together, never attach this hash to latest.
+- `centos-stream-10`: `CentOS-Stream-10-20261103.0-x86_64-boot.iso`, SHA-256 `db8a1dc480628df954e154d6a6689cfe5618cbb38a84fbc6178bb073eb77a046`. [Vendor SHA256SUM](https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/SHA256SUM), retrieved 2026-11-05 (found by tools/check_iso_urls.py: 20260914.0 left the mirror before 2026-10-01, 20260930.0 before 2026-10-12, 20261013.0 before 2026-10-26). The dated ISO may age out of this rolling directory; update URL and vendor checksum together, never attach this hash to latest.
 
 ## Batch B: FreeBSD
 
