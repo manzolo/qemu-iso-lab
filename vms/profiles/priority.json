@@ -334,10 +334,10 @@
       "meta": {
         "slug": "rocky",
         "verified": "2026-09-26",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "iso": "isos/Rocky-9.8-x86_64-minimal.iso",
-      "iso_url": "https://download.rockylinux.org/pub/rocky/9/isos/x86_64/Rocky-9.8-x86_64-minimal.iso",
+      "iso_url": "https://dl.rockylinux.org/vault/rocky/9.8/isos/x86_64/Rocky-9.8-x86_64-minimal.iso",
       "notes": "Rocky Linux 9 minimal via kickstart, the RHEL twin of almalinux-server: same flow, install source on the ISO (inst.repo=cdrom), SSH on 2245.",
       "kickstart_config": {
         "hostname": "rocky-9",

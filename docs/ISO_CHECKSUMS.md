@@ -45,7 +45,7 @@ on 2026-10-07 (not a locally invented pin).
 | `pearos-nicecore-installer` | `pearOS-NiceC0re-2026.09-x86_64.iso` | [Index](https://pearos.xyz/assets/data/nicecore-versions.json) |
 | `pearos-nicecore` | `pearOS-NiceC0re-2026.09-x86_64.iso` | [Index](https://pearos.xyz/assets/data/nicecore-versions.json) |
 | `popos-cosmic` | `pop-os_24.04_amd64_generic_22.iso` | [Manifest](https://iso.pop-os.org/24.04/amd64/generic/22/SHA256SUMS) |
-| `rocky-9` | `Rocky-9.8-x86_64-minimal.iso` | [Manifest](https://download.rockylinux.org/pub/rocky/9/isos/x86_64/Rocky-9.8-x86_64-minimal.iso.CHECKSUM) |
+| `rocky-9` | `Rocky-9.8-x86_64-minimal.iso` | [Manifest](https://dl.rockylinux.org/vault/rocky/9.8/isos/x86_64/Rocky-9.8-x86_64-minimal.iso.CHECKSUM) (vault since 2026-11-30: 9.9 replaced 9.8 under `pub/rocky/9/`, same medium and hash) |
 | `ubuntu-budgie-24.04` | `ubuntu-24.04.4-live-server-amd64.iso` | [Manifest](https://releases.ubuntu.com/24.04.4/SHA256SUMS) |
 | `ubuntu-8.04-desktop` | `ubuntu-8.04.4-desktop-amd64.iso` | [Manifest](https://old-releases.ubuntu.com/releases/8.04.4/SHA256SUMS) |
 | `ubuntu-10.04-desktop` | `ubuntu-10.04.4-desktop-amd64.iso` | [Manifest](https://old-releases.ubuntu.com/releases/10.04.4/SHA256SUMS) |
@@ -164,7 +164,7 @@ MISSING void-live-x86_64-20250202-xfce.iso
 
 - `kali`: `kali-linux-2026.2-installer-netinst-amd64.iso`, SHA-256 `d32f929dacc48134a31461a09f2160d13ad1d26b820cee920446813ca979b39b`. [Vendor SHA256SUMS](https://cdimage.kali.org/kali-2026.2/SHA256SUMS); fetched through current/SHA256SUMS on 2026-09-13. [Official preseed examples](https://www.kali.org/docs/general-use/kali-preseeding/) and [Xfce answer file](https://gitlab.com/kalilinux/recipes/kali-preseed-examples/-/blob/main/xfce-default.cfg) provide the task selection and mirror.
 
-- `centos-stream-10`: `CentOS-Stream-10-20261103.0-x86_64-boot.iso`, SHA-256 `db8a1dc480628df954e154d6a6689cfe5618cbb38a84fbc6178bb073eb77a046`. [Vendor SHA256SUM](https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/SHA256SUM), retrieved 2026-11-05 (found by tools/check_iso_urls.py: 20260914.0 left the mirror before 2026-10-01, 20260930.0 before 2026-10-12, 20261013.0 before 2026-10-26). The dated ISO may age out of this rolling directory; update URL and vendor checksum together, never attach this hash to latest.
+- `centos-stream-10`: `CentOS-Stream-10-20261130.0-x86_64-boot.iso`, SHA-256 `fe2723173be54a30dbae1158645490638a962bafa396d6d206657c0f6d1c91ee`. [Vendor SHA256SUM](https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/SHA256SUM), retrieved 2026-11-30 (found by tools/check_iso_urls.py: 20260914.0 left the mirror before 2026-10-01, 20260930.0 before 2026-10-12, 20261013.0 before 2026-10-26, 20261103.0 before 2026-11-30). The dated ISO may age out of this rolling directory; update URL and vendor checksum together, never attach this hash to latest.
 
 ## Batch B: FreeBSD
 

@@ -8,11 +8,11 @@
         "role": "server",
         "release_model": "rolling",
         "status": "unattended",
-        "verified": "2026-11-05",
-        "version": "1.0.3"
+        "verified": "2026-11-30",
+        "version": "1.0.4"
       },
-      "iso": "isos/CentOS-Stream-10-20261103.0-x86_64-boot.iso",
-      "iso_url": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261103.0-x86_64-boot.iso",
+      "iso": "isos/CentOS-Stream-10-20261130.0-x86_64-boot.iso",
+      "iso_url": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261130.0-x86_64-boot.iso",
       "disk": {
         "path": "artifacts/centos-stream-10/disk.qcow2",
         "size": "24G",
@@ -81,7 +81,7 @@
           ". /etc/os-release; printf '%s\\n' \"$PRETTY_NAME\""
         ]
       },
-      "iso_sha256": "db8a1dc480628df954e154d6a6689cfe5618cbb38a84fbc6178bb073eb77a046",
+      "iso_sha256": "fe2723173be54a30dbae1158645490638a962bafa396d6d206657c0f6d1c91ee",
       "guest_agent": true,
       "notes": "Server-only kickstart from the boot ISO and Stream 10 online repository. Requires an x86-64-v3 host CPU with KVM; QEMU uses the host CPU. SSH and ttyS0 getty are enabled. Experimental pending clean live validation."
     }

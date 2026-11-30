@@ -374,9 +374,14 @@
       ]
     },
     "centos-stream-10": {
-      "version": "1.0.3",
-      "fingerprint": "sha256:b4f7df40c933ab9873fe84cf5794c672ecec4dbaf229d7ee6ddbc39bb5f41819",
+      "version": "1.0.4",
+      "fingerprint": "sha256:8dc06edd87aaa319ec60b20019be5a7d08846ae1e8d0e7cac709b3ceee765583",
       "history": [
+        {
+          "version": "1.0.4",
+          "date": "2026-11-30",
+          "note": "CentOS Stream 10 boot ISO 20261130.0 (20261103.0 left the mirror)"
+        },
         {
           "version": "1.0.3",
           "date": "2026-11-05",
@@ -1785,9 +1790,14 @@
       ]
     },
     "rocky-9": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:ad3cc107a58ca6b4f75d2a15e89c5274e1fb17c8192ca295f9e5494bceb63259",
+      "version": "1.0.1",
+      "fingerprint": "sha256:df592535db0659637e07063c3b2807ce923ddd0373a43bb07854401ae3fd1d0b",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-11-30",
+          "note": "ISO URL moved to the Rocky vault (9.9 replaced 9.8 under pub/rocky/9), same medium and hash"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",
