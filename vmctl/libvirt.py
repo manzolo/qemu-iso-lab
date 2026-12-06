@@ -65,6 +65,46 @@ def xml_path(path: Path) -> str:
     return str(path.resolve()) if path.is_absolute() else str(path)
 
 
+# QEMU device names (the profile's usb_controller, as qemu.py passes them) -> libvirt models.
+USB_CONTROLLER_MODELS = {"qemu-xhci": "qemu-xhci", "nec-usb-xhci": "nec-xhci", "usb-ehci": "ehci",
+                         "ich9-usb-ehci1": "ich9-ehci1", "piix3-usb-uhci": "piix3-uhci"}
+
+
+def usb_controller_model(vm):
+    """The libvirt model of the controller under the tablet; it must be one the guest can drive.
+
+    Windows 7 RTM and XP have no xHCI driver: on qemu-xhci the tablet is not there, the pointer falls
+    back to PS/2 and virt-manager grabs it. "builtin" is the machine's own controller, as with -usb.
+    """
+    controller = str(vm.get("usb_controller", "qemu-xhci"))
+    if controller == "builtin":
+        return "ich9-ehci1" if str(vm.get("machine", "q35")).startswith("q35") else "piix3-uhci"
+    if controller not in USB_CONTROLLER_MODELS:
+        raise VMError(f"usb_controller {controller!r} has no libvirt model (known: builtin, {', '.join(USB_CONTROLLER_MODELS)})")
+    return USB_CONTROLLER_MODELS[controller]
+
+
+def add_usb_controllers(devices, vm):
+    """The controller under the tablet; builtin on q35 is the ICH9 set QEMU's -usb puts at 00:1d.
+
+    The EHCI sits on function 7 and needs its UHCI companions: alone, libvirt places it on function 7
+    of a slot with no function 0, and Windows never enumerates it (windows-7-autoit, 2026-12-06).
+    """
+    model = usb_controller_model(vm)
+    if model != "ich9-ehci1":
+        ET.SubElement(devices, "controller", type="usb", model=model)
+        return
+    ehci = ET.SubElement(devices, "controller", type="usb", index="0", model="ich9-ehci1")
+    ET.SubElement(ehci, "address", type="pci", domain="0x0000", bus="0x00", slot="0x1d", function="0x7")
+    for function, port in ((0, 0), (1, 2), (2, 4)):
+        uhci = ET.SubElement(devices, "controller", type="usb", index="0", model=f"ich9-uhci{function + 1}")
+        ET.SubElement(uhci, "master", startport=str(port))
+        address = ET.SubElement(uhci, "address", type="pci", domain="0x0000", bus="0x00", slot="0x1d",
+                                function=f"0x{function}")
+        if function == 0:
+            address.set("multifunction", "on")
+
+
 def render_domain_xml(name: str, vm: dict[str, Any], firmware: tuple[Path, Path] | None = None,
                       disk_path: Path | None = None, copied_from: str | None = None) -> str:
     domain = ET.Element("domain", type="kvm")
@@ -100,9 +140,14 @@ def render_domain_xml(name: str, vm: dict[str, Any], firmware: tuple[Path, Path]
     if vm.get("hyperv") is True and not vm.get("cpu_model"):
         hyperv_features(features)
     ET.SubElement(domain, "cpu", mode="host-passthrough")
-    if vm.get("hyperv") is True and not vm.get("cpu_model"):
-        clock = ET.SubElement(domain, "clock", offset="utc")
-        ET.SubElement(clock, "timer", name="hypervclock", present="yes")
+    # Windows reads the RTC as local time: on libvirt's default (utc) a fresh guest ran an hour behind
+    # until it synced over the Internet, and stamped its files with that hour (windows-7-autoit, 2026-12-06).
+    windows = any(key.startswith("windows") and key.endswith("_config") for key in vm)
+    hyperv = vm.get("hyperv") is True and not vm.get("cpu_model")
+    if windows or hyperv:
+        clock = ET.SubElement(domain, "clock", offset="localtime" if windows else "utc")
+        if hyperv:
+            ET.SubElement(clock, "timer", name="hypervclock", present="yes")
     shared = qemu.shared_dir_config(vm)
     if shared:
         backing = ET.SubElement(domain, "memoryBacking")
@@ -134,7 +179,7 @@ def render_domain_xml(name: str, vm: dict[str, Any], firmware: tuple[Path, Path]
     if vm.get("audio"):
         ET.SubElement(devices, "sound", model={"hda": "ich9", "ac97": "ac97"}[qemu.audio_device(vm)])
     if vm.get("usb_tablet"):
-        ET.SubElement(devices, "controller", type="usb", model="qemu-xhci")
+        add_usb_controllers(devices, vm)
         ET.SubElement(devices, "input", type="tablet", bus="usb")
     channel = ET.SubElement(devices, "channel", type="unix")
     ET.SubElement(channel, "target", type="virtio", name="org.qemu.guest_agent.0")

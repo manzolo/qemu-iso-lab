@@ -2786,9 +2786,14 @@
       ]
     },
     "windows-7": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:8b5a4ba16f86efe272b19382f849c416dc8535c2f7da4bcd1beacae4ec0b7676",
+      "version": "1.0.1",
+      "fingerprint": "sha256:13348ab6f7b5394694db358c314a59069fd51c7c5ee424d72ae60b9581589884",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-06",
+          "note": "USB tablet on the machine's own EHCI/UHCI: Windows 7 RTM has no xHCI driver, so on qemu-xhci the pointer fell back to PS/2 and was grabbed"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",

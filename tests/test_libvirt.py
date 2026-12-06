@@ -112,6 +112,42 @@ class LibvirtTests(BaseVmctlTestCase):
         self.assertIsNotNone(xml.find("devices/input"))
         self.assertIsNone(xml.find("features/hyperv"), "only hyperv: true asks for the enlightenments")
 
+    def test_usb_controller_follows_the_profile(self):
+        # Windows 7 RTM and XP have no xHCI driver: on qemu-xhci the tablet does not exist, the guest
+        # falls back to the PS/2 mouse and virt-manager grabs the pointer (windows-7-autoit, 2026-12-06).
+        def model(**vm):
+            self.vm_config.update(usb_tablet=True, **vm)
+            xml = ET.fromstring(libvirt.render_domain_xml("usb", self.vm_config))
+            return xml.find("devices/controller[@type='usb']").get("model")
+        self.vm_config.pop("usb_controller", None)
+        self.assertEqual(model(machine="q35"), "qemu-xhci")
+        self.assertEqual(model(machine="q35", usb_controller="builtin"), "ich9-ehci1")
+        # The EHCI alone on function 7 is invisible to Windows: function 0 of slot 1d must exist.
+        xml = ET.fromstring(libvirt.render_domain_xml("usb", self.vm_config))
+        functions = {c.get("model"): c.find("address").get("function") for c in xml.findall("devices/controller[@type='usb']")}
+        self.assertEqual(functions, {"ich9-ehci1": "0x7", "ich9-uhci1": "0x0", "ich9-uhci2": "0x1", "ich9-uhci3": "0x2"})
+        self.assertEqual(xml.find("devices/controller[@model='ich9-uhci1']/address").get("multifunction"), "on")
+        self.assertEqual(model(machine="pc", usb_controller="builtin"), "piix3-uhci")
+        self.assertEqual(model(usb_controller="usb-ehci"), "ehci")
+        self.assertEqual(model(usb_controller="nec-usb-xhci"), "nec-xhci")
+        with self.assertRaises(VMError):
+            model(usb_controller="no-such-controller")
+        self.vm_config["usb_tablet"] = False
+        xml = ET.fromstring(libvirt.render_domain_xml("usb", self.vm_config))
+        self.assertIsNone(xml.find("devices/controller[@type='usb']"))
+
+    def test_windows_guests_get_the_rtc_in_local_time(self):
+        # Windows reads the RTC as local time; on utc a fresh guest ran an hour behind (2026-12-06).
+        for key in ("windows_config", "windowsxp_config", "windows98_config"):
+            with self.subTest(key=key):
+                self.vm_config.pop("hyperv", None)
+                self.vm_config[key] = {}
+                xml = ET.fromstring(libvirt.render_domain_xml("windows", self.vm_config))
+                self.assertEqual(xml.find("clock").get("offset"), "localtime")
+                del self.vm_config[key]
+        xml = ET.fromstring(libvirt.render_domain_xml("linux", self.vm_config))
+        self.assertIsNone(xml.find("clock"), "a Linux guest keeps libvirt's default (utc)")
+
     def test_hyperv_profiles_get_the_enlightenments_and_the_reference_clock(self):
         # Without them Windows 11 reset the moment WSL started its VM (windows11-studio, 2026-10-04).
         self.vm_config["hyperv"] = True
