@@ -237,6 +237,9 @@ def run(
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
+                # Guests print in their own code page (an Italian Windows `dir` is cp850): a
+                # strict decode killed the reader thread and ssh then died on the full pipe.
+                errors="replace",
                 bufsize=1,
             )
             assert process.stdout is not None
