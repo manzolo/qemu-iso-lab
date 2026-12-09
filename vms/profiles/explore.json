@@ -257,6 +257,7 @@
         "https://mirrors.gigenet.com/endeavouros/iso/EndeavourOS_Titan-2026.03.06.iso"
       ],
       "iso_size": 3699195904,
+      "iso_discovery": null,
       "memory_mb": 4096,
       "archinstall_config": {
         "hostname": "endeavouros",
