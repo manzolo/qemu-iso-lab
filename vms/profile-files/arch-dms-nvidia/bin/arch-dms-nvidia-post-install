@@ -49,14 +49,11 @@ build_and_install_aur() {
   sudo pacman -U --overwrite "*" --noconfirm "$pkg"
 }
 
-# dgop (monitor di sistema di Dank) e la shell dms: entrambi dall'AUR, compilati in Go.
-build_and_install_aur dgop usr/bin/dgop
-build_and_install_aur dms-shell-git usr/bin/dms
-# La unit utente arriva dal pacchetto; se mancasse o fosse vuota (visto il 2026-09-02 dopo uno
-# stop brusco della VM) la si prende dal sorgente AUR appena clonato, in /etc che prevale su /usr/lib.
-if ! test -s /usr/lib/systemd/user/dms.service; then
-  sudo install -Dm0644 "$HOME/aurbuild/dms-shell-git/dms.service" /etc/systemd/user/dms.service
-fi
+# dgop and the dms shell: since late 2026 they are official Arch packages, renamed dux-gop and
+# dux-shell (same commands: dgop, dms, dms.service). The AUR "dgop" stayed at 0.1.7 and its
+# checksum no longer matches the renamed GitHub archive (seen 2026-12-09).
+sudo pacman -S --needed --noconfirm dux-gop dux-shell
+test -s /usr/lib/systemd/user/dms.service
 
 # dms parte come unit utente agganciata a graphical-session.target (che niri-session
 # attiva): abilitata per tutti gli utenti, così non serve un bus di sessione via SSH.
