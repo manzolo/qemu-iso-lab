@@ -423,6 +423,16 @@ def post_install_copy(
                 if path.is_symlink() and not path.exists():
                     path.unlink(missing_ok=True)
                     continue
+                # A link to a socket (Geany's geany_socket_* points into /tmp while Geany runs): scp
+                # follows it and fails with "No such device or address" (ubuntu-ventoy, 2026-12-09).
+                if path.is_symlink():
+                    try:
+                        target_mode = path.stat().st_mode
+                    except OSError:
+                        target_mode = 0
+                    if stat.S_ISSOCK(target_mode) or stat.S_ISFIFO(target_mode) or stat.S_ISCHR(target_mode) or stat.S_ISBLK(target_mode):
+                        path.unlink(missing_ok=True)
+                        continue
                 if stat.S_ISSOCK(mode) or stat.S_ISFIFO(mode) or stat.S_ISCHR(mode) or stat.S_ISBLK(mode):
                     if path.is_dir():
                         shutil.rmtree(path, ignore_errors=True)
