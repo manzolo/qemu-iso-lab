@@ -1,5 +1,5 @@
 """vmctl – QEMU VM management toolkit."""
-__version__ = "0.28.4"
+__version__ = "0.28.5"
 from vmctl.errors import VMError
 from vmctl.cli import main
 
