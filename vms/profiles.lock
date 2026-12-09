@@ -197,9 +197,14 @@
       ]
     },
     "arch-dms": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:ad7c41ab5b425db1d5a51a4531cb624de7453b91309567be4cc2961211f5049d",
+      "version": "1.0.1",
+      "fingerprint": "sha256:08b5a13ba7e1edf6cc996159b3dc431396c8c75a0969607c86745f7d685724cd",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-09",
+          "note": "dgop and dms from the official dux-gop and dux-shell packages"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",
@@ -208,9 +213,14 @@
       ]
     },
     "arch-dms-nvidia": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:050d04f13317099aac3eef881591ffcb232663866069471a43b4f0645c412424",
+      "version": "1.0.1",
+      "fingerprint": "sha256:42d791af6a93c677975783aa8a7e9aa5f708653a55d7ccfd663a2b4bd32ee999",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-09",
+          "note": "dgop and dms from the official dux-gop and dux-shell packages"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",
@@ -709,9 +719,14 @@
       ]
     },
     "endeavouros": {
-      "version": "1.1.1",
-      "fingerprint": "sha256:c7e99cbf05262105f482e67300d5e149e6c072a59cc2945f8959fd4fc13b59cb",
+      "version": "1.1.2",
+      "fingerprint": "sha256:17f0502a5b98beaabd802054f71f69590823aaf2a74e847e1cc77fabd268d7b5",
       "history": [
+        {
+          "version": "1.1.2",
+          "date": "2026-12-09",
+          "note": "no ISO discovery inherited from archinstall-base"
+        },
         {
           "version": "1.1.1",
           "date": "2026-09-30",

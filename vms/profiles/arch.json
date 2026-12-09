@@ -518,7 +518,7 @@
       "extends": "arch-base",
       "meta": {
         "verified": "2026-09-26",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "archinstall_config": {
         "hostname": "arch-dms",
@@ -651,7 +651,7 @@
       "extends": "arch-base",
       "meta": {
         "verified": "2026-09-26",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "archinstall_config": {
         "hostname": "arch-dms-nvidia",
