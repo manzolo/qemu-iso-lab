@@ -165,7 +165,8 @@ def render_autoexec(vm: dict[str, Any]) -> bytes:
         # chainloads the partition as soon as Setup has made it bootable and steps aside until then.
         "path=a:\\;%CDROM%\\",
         "%CDROM%",
-        "cd \\WIN98",
+        # Windows Millennium keeps Setup in \\WIN9X: windows98_config.setup_dir names the folder.
+        f"cd \\{_ini_value(cfg.get('setup_dir', 'WIN98'))}",
         f"SETUP.EXE %CDROM%\\MSBATCH.INF {switches}",
         "goto QUIT",
         ":NOCDROM",

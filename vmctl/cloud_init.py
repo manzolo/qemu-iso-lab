@@ -196,6 +196,17 @@ def cloud_init_drive_args(seed_path: Path) -> list[str]:
     return ["-drive", f"file={seed_path},format=raw,if=virtio,readonly=on"]
 
 
+def _storage_layout(config: dict[str, Any]) -> dict[str, Any]:
+    """Subiquity's guided layout; ``storage_password`` makes it an encrypted (LUKS) LVM."""
+    layout: dict[str, Any] = {"name": str(config.get("storage_layout") or "direct")}
+    password = str(config.get("storage_password") or "")
+    if password:
+        if layout["name"] != "lvm":
+            raise VMError("autoinstall.storage_password needs storage_layout lvm (subiquity encrypts only that layout)")
+        layout["password"] = password
+    return layout
+
+
 def render_autoinstall_user_data(vm_name: str, vm: dict[str, Any], dry_run: bool = False) -> str:
     config = autoinstall_config(vm)
     if config is None:
@@ -214,7 +225,7 @@ def render_autoinstall_user_data(vm_name: str, vm: dict[str, Any], dry_run: bool
         "keyboard": {"layout": str(config.get("keyboard_layout") or "us")},
         "locale": str(config.get("locale") or "en_US.UTF-8"),
         "source": {"search_drivers": bool(config.get("search_drivers", False))},
-        "storage": {"layout": {"name": str(config.get("storage_layout") or "direct")}},
+        "storage": {"layout": _storage_layout(config)},
         "drivers": {"install": bool(config.get("install_drivers", False))},
         "oem": {"install": bool(config.get("install_oem", False))},
         "codecs": {"install": bool(config.get("install_codecs", False))},

@@ -826,8 +826,11 @@ def ensure_install_iso(vm_name: str, vm: dict[str, Any], source_iso: Path, answe
 def install_media_args(iso_path: Path) -> list[str]:
     """The installer CD behind the disk: our MBR steps aside until WINNT.EXE has made C: bootable."""
     return [
-        "-drive", f"id={CD_DRIVE_ID},file={iso_path},format=raw,if=none,media=cdrom,readonly=on",
+        "-drive", f"id={CD_DRIVE_ID},file={iso_path},format=raw,if=none,media=cdrom,readonly=on,cache=writethrough",
         "-device", f"ide-cd,drive={CD_DRIVE_ID},bus=ide.1,bootindex=2",
+        # EXPERIMENT 2026-12-08: write-through cache on disk and CD (with 128 MB of RAM), reported to
+        # stop "random corrupted files" during NT 4 Setup under KVM (dmdtech.org, 2025-01-25).
+        "-set", "drive.disk0.cache=writethrough",
     ]
 
 
