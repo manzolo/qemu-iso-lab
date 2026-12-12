@@ -51,7 +51,7 @@ SPOKEN = {
            # Lesson 2 of the Keycloak lab (2026-10-20): the English words of a client's card, as an Italian says them.
            (r"\bCredentials\b", "credènscials"), (r"\bclaims?\b", "clèim"), (r"\bcallback\b", "colbek"), (r"\bid\b", "i di"), (r"\bPython\b", "pàiton"),
            (r"\b[Ll]ogout\b", "logaut"),  # Manzolo, 2026-10-20: «logout si deve leggere logaut»
-           (r"\bADK\b", "a, di, kappa,"),  # Manzolo, 2026-12-12: "a di ka" came out "adicà"
+           (r"\bADK\b", "addichèi"),  # Manzolo, 2026-12-12: "a di ka" came out "adicà", "a, di, kappa" too slow
            (r"\bHA\b", "alta affidabilità"), (r"\bIT-Tools\b", "ai ti tùls"), (r"\bshutdown\b", "sciatdàun"),
            # The ZFS course (2026-10-07): the commands in lower case, the options, paths and columns,
            # and the English words an Italian voice reads letter by letter.
