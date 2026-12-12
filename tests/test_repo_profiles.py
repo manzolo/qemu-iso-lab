@@ -157,7 +157,7 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
         # The other flavour series, first run of the night of 2026-09-28/29 (tools/gen_ubuntu_flavors.py).
         verified_flavours_0929 = set("""arch-2019 arch-2022 arch-2026 kubuntu-20.04 lubuntu-20.04 edubuntu-8.04 edubuntu-10.04 edubuntu-14.04 edubuntu-26.04 kubuntu-8.04 kubuntu-10.04 kubuntu-14.04 kubuntu-16.04 kubuntu-18.04 kubuntu-22.04 kubuntu-26.04 lubuntu-14.04 lubuntu-16.04 lubuntu-18.04 lubuntu-22.04 lubuntu-26.04 ubuntu-budgie-18.04 ubuntu-budgie-20.04 ubuntu-budgie-22.04 ubuntu-budgie-26.04 ubuntu-cinnamon-26.04 ubuntu-mate-16.04 ubuntu-mate-18.04 ubuntu-mate-20.04 ubuntu-mate-22.04 ubuntu-mate-26.04 ubuntu-unity-26.04""".split())
         verified_flavours_0929 |= {"haiku", "arch-2014", "slackware-15.0", "slackware-14.0", "slackware-14.1", "slackware-14.2", "slackware-13.37", "slackware-13.0"}
-        verified_1130 = {"centos-stream-10"}  # boot ISO 20261130.0 after 20261103.0 left the mirror
+        verified_1212 = {"centos-stream-10"}  # 1.0.5: the vendor's "latest" boot ISO (docs/ISO_CHECKSUMS.md), kickstart + SSH checks live
         verified_1001 = {"arch-omarchy-nvidia", "xubuntu-12.04", "edubuntu-12.04", "lubuntu-12.04", "kubuntu-12.04"}  # the desktop check on Omarchy, the stale precise Release on 12.04
         verified_1003 = {"docker-lab-server", "lvm-lab-server", "git-lab-server"}  # docker-lab 6/6, lvm-lab 7/7 and git-lab 9/9 live
         verified_1004 = {"zfs-lab-server",  # zfs-lab 7/7, 46 checks live
@@ -181,7 +181,7 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
                     self.assertIn(twin["meta"]["status"], ("unattended", "experimental"), name)
             else:
                 self.assertNotIn("manual", vm["meta"], name)
-            expected_date = ("2026-11-30" if name in verified_1130
+            expected_date = ("2026-12-12" if name in verified_1212
                              else "2026-10-20" if name in verified_keycloak
                              else "2026-10-18" if name in verified_lite
                              else "2026-10-17" if name in verified_pxe_uefi
@@ -216,6 +216,15 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
             self.assertNotIn("latest", vm["iso_url"])
             self.assertEqual(Path(vm["iso"]).name, vm["iso_url"].rsplit("/", 1)[1])
             self.assertRegex(vm["iso_sha256"], r"^[0-9a-f]{64}$")
+
+        # The opposite for CentOS Stream: its dated composes leave the mirror every three to four
+        # weeks (five times from 2026-10-01 to 2026-12-12), so the profile follows the vendor's fixed
+        # "latest" name and the vendor's own checksum file, never a dated ISO or a static hash.
+        stream = cfg["vms"]["centos-stream-10"]
+        self.assertEqual(stream["iso_url"].rsplit("/", 1)[1], "CentOS-Stream-10-latest-x86_64-boot.iso")
+        self.assertEqual(Path(stream["iso"]).name, "CentOS-Stream-10-latest-x86_64-boot.iso")
+        self.assertEqual(stream["iso_sha256_url"], stream["iso_url"] + ".SHA256SUM")
+        self.assertNotIn("iso_sha256", stream)
 
         # Every section that creates the guest user must be an identity field, or a local.json
         # override moves ssh_provision.user while the installer keeps making the tracked one:

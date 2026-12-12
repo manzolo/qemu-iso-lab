@@ -384,9 +384,14 @@
       ]
     },
     "centos-stream-10": {
-      "version": "1.0.4",
-      "fingerprint": "sha256:8dc06edd87aaa319ec60b20019be5a7d08846ae1e8d0e7cac709b3ceee765583",
+      "version": "1.0.5",
+      "fingerprint": "sha256:9369f04d552443fee96370827a774b18737df672d4963e0ec0b526935c16fbbd",
       "history": [
+        {
+          "version": "1.0.5",
+          "date": "2026-12-12",
+          "note": "the boot ISO is the vendor's CentOS-Stream-10-latest under a fixed name, checked against its published SHA256SUM on every use, instead of a dated compose that leaves the mirror every three to four weeks"
+        },
         {
           "version": "1.0.4",
           "date": "2026-11-30",
