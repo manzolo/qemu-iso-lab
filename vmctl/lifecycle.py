@@ -2553,7 +2553,8 @@ def cmd_bootstrap_popos(args: argparse.Namespace) -> int:
     ensure_vm_disk(vm, dry_run=args.dry_run)
     vmstate.begin_install(args.vm, "bootstrap-popos", dry_run=args.dry_run)
     reset_vm_nvram(vm, dry_run=args.dry_run)
-    media = popos.resolve_live_media_path(vm, iso_path, dry_run=args.dry_run)
+    live_boot = popos.resolve_live_boot(vm, iso_path, dry_run=args.dry_run)
+    media = live_boot["path"]
     keys = popos.resolve_ssh_pubkey(vm, dry_run=args.dry_run)
     seed_iso = popos.create_seed_iso(args.vm, vm, keys, media, dry_run=args.dry_run)
     kernel_path, initrd_path = popos.extract_boot_artifacts(vm, iso_path, media, dry_run=args.dry_run)
@@ -2562,14 +2563,13 @@ def cmd_bootstrap_popos(args: argparse.Namespace) -> int:
                                enable_clipboard=False, network_phase="install")
     command += ["-cdrom", str(iso_path)]
     command += popos.seed_iso_drive_args(seed_iso)
-    command += ["-kernel", str(kernel_path), "-initrd", str(initrd_path), "-append", popos.kernel_append(media)]
+    command += ["-kernel", str(kernel_path), "-initrd", str(initrd_path), "-append", popos.kernel_append(media, live_boot["label"])]
     serial_log = runtime.resolve_path(f"artifacts/{args.vm}/logs/bootstrap-serial.log")
     report.phase(args, "install")
     try:
         qemu.run_and_expect(command, expected_text=popos.BOOTSTRAP_COMPLETE_TOKEN,
                             timeout_sec=getattr(args, "timeout", 3600),
-                            auto_inputs=[(popos.LIVE_LOGIN_PROMPT, popos.LIVE_USER + "\n"), (popos.LIVE_PASSWORD_PROMPT, "\n"),
-                                         (popos.LIVE_SHELL_PROMPT, f"\n{popos.live_trigger_command()}\n")],
+                            auto_inputs=popos.live_auto_inputs(live_boot["label"]),
                             dry_run=args.dry_run, log_path=serial_log)
     except VMError as exc:
         raise explain_failed_bootstrap(exc, popos.BOOTSTRAP_FAILED_TOKEN, "Pop!_OS", serial_log) from exc

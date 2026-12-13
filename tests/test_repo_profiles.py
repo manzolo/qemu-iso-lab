@@ -157,6 +157,7 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
         # The other flavour series, first run of the night of 2026-09-28/29 (tools/gen_ubuntu_flavors.py).
         verified_flavours_0929 = set("""arch-2019 arch-2022 arch-2026 kubuntu-20.04 lubuntu-20.04 edubuntu-8.04 edubuntu-10.04 edubuntu-14.04 edubuntu-26.04 kubuntu-8.04 kubuntu-10.04 kubuntu-14.04 kubuntu-16.04 kubuntu-18.04 kubuntu-22.04 kubuntu-26.04 lubuntu-14.04 lubuntu-16.04 lubuntu-18.04 lubuntu-22.04 lubuntu-26.04 ubuntu-budgie-18.04 ubuntu-budgie-20.04 ubuntu-budgie-22.04 ubuntu-budgie-26.04 ubuntu-cinnamon-26.04 ubuntu-mate-16.04 ubuntu-mate-18.04 ubuntu-mate-20.04 ubuntu-mate-22.04 ubuntu-mate-26.04 ubuntu-unity-26.04""".split())
         verified_flavours_0929 |= {"haiku", "arch-2014", "slackware-15.0", "slackware-14.0", "slackware-14.1", "slackware-14.2", "slackware-13.37", "slackware-13.0"}
+        verified_1213 = {"popos-26.04"}  # 26.04: dracut live media, the warp/pop-os login, distinst without /etc/timezone
         verified_1212 = {"centos-stream-10"}  # 1.0.5: the vendor's "latest" boot ISO (docs/ISO_CHECKSUMS.md), kickstart + SSH checks live
         verified_1001 = {"arch-omarchy-nvidia", "xubuntu-12.04", "edubuntu-12.04", "lubuntu-12.04", "kubuntu-12.04"}  # the desktop check on Omarchy, the stale precise Release on 12.04
         verified_1003 = {"docker-lab-server", "lvm-lab-server", "git-lab-server"}  # docker-lab 6/6, lvm-lab 7/7 and git-lab 9/9 live
@@ -181,7 +182,8 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
                     self.assertIn(twin["meta"]["status"], ("unattended", "experimental"), name)
             else:
                 self.assertNotIn("manual", vm["meta"], name)
-            expected_date = ("2026-12-12" if name in verified_1212
+            expected_date = ("2026-12-13" if name in verified_1213
+                             else "2026-12-12" if name in verified_1212
                              else "2026-10-20" if name in verified_keycloak
                              else "2026-10-18" if name in verified_lite
                              else "2026-10-17" if name in verified_pxe_uefi

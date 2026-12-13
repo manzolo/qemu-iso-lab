@@ -1,4 +1,4 @@
-"""Pop!_OS 24.04 (COSMIC) from its live ISO: bootstrap-popos.
+"""Pop!_OS 24.04 and 26.04 (COSMIC) from the live ISO: bootstrap-popos.
 
 The graphical installer (pop-installer) is a front end for distinst, and the live medium carries
 distinst's command line too. The host boots the ISO's casper kernel on the serial console in
@@ -26,6 +26,11 @@ LIVE_USER = "pop-os"
 LIVE_LOGIN_PROMPT = "pop-os login: "
 LIVE_PASSWORD_PROMPT = "Password: "
 LIVE_SHELL_PROMPT = "pop-os@pop-os:~$ "
+# 26.04 (dracut live, module 90pop-installer): the hostname comes from the image (warp.pop-os.org, the
+# kernel's hostname= is ignored) and the live user gets the password "pop-os" instead of an empty one.
+DRACUT_LIVE_LOGIN_PROMPT = " login: "
+DRACUT_LIVE_PASSWORD = "pop-os"
+DRACUT_LIVE_SHELL_PROMPT = ":~$ "
 SEED_VOLUME_ID = "VMCTLPOP"
 SEED_MOUNTPOINT = "/tmp/vmctl-seed"
 LIVE_BOOT_CONFIG = "/boot/grub/grub.cfg"
@@ -60,32 +65,61 @@ def check_profile(vm_name: str, vm: dict[str, Any]) -> None:
         raise VMError(f"{vm_name}: bootstrap-popos verifies the install over SSH (ssh_provision)")
 
 
+def parse_live_boot(text: str) -> dict[str, str] | None:
+    """The live directory of the medium and how it boots, from its grub.cfg.
+
+    24.04 boots casper (``live-media-path=/casper_...``); 26.04 boots dracut's dmsquash-live
+    (``root=live:CDLABEL=<label> rd.live.dir=/casper_...``): then ``label`` is the volume label."""
+    match = re.search(r"(?:live-media-path|rd\.live\.dir)=/?(\S+)", text)
+    if not match:
+        return None
+    label = re.search(r"root=live:CDLABEL=(\S+)", text)
+    return {"path": match.group(1).strip("/"), "label": label.group(1) if label else ""}
+
+
 def parse_live_media_path(text: str) -> str | None:
     """The casper directory of the medium, from its grub.cfg (it carries the build number)."""
-    match = re.search(r"live-media-path=/?(\S+)", text)
-    return match.group(1).strip("/") if match else None
+    boot = parse_live_boot(text)
+    return boot["path"] if boot else None
 
 
-def resolve_live_media_path(vm: dict[str, Any], iso_path: Path, dry_run: bool = False) -> str:
-    configured = str((popos_config(vm) or {}).get("live_media_path") or "").strip("/")
+def resolve_live_boot(vm: dict[str, Any], iso_path: Path, dry_run: bool = False) -> dict[str, str]:
+    cfg = popos_config(vm) or {}
+    configured = str(cfg.get("live_media_path") or "").strip("/")
     if configured:
-        return configured
+        return {"path": configured, "label": str(cfg.get("live_label") or "")}
     if not dry_run and iso_path.is_file():
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "grub.cfg"
             try:
                 runtime.run(["xorriso", "-osirrox", "on", "-indev", str(iso_path), "-extract", LIVE_BOOT_CONFIG, str(dest)], quiet=True)
-                found = parse_live_media_path(dest.read_text(encoding="utf-8", errors="replace"))
+                found = parse_live_boot(dest.read_text(encoding="utf-8", errors="replace"))
             except Exception:
                 found = None
             if found:
                 return found
-    return DEFAULT_LIVE_MEDIA_PATH
+    return {"path": DEFAULT_LIVE_MEDIA_PATH, "label": ""}
 
 
-def kernel_append(live_media_path: str) -> str:
-    return (f"boot=casper live-media-path=/{live_media_path} hostname=pop-os username={LIVE_USER} noprompt "
-            "systemd.unit=multi-user.target console=tty0 console=ttyS0,115200")
+def resolve_live_media_path(vm: dict[str, Any], iso_path: Path, dry_run: bool = False) -> str:
+    return resolve_live_boot(vm, iso_path, dry_run=dry_run)["path"]
+
+
+def kernel_append(live_media_path: str, live_label: str = "") -> str:
+    tail = f"hostname=pop-os username={LIVE_USER} noprompt systemd.unit=multi-user.target console=tty0 console=ttyS0,115200"
+    if live_label:   # 26.04: dracut dmsquash-live, as the medium's own grub.cfg boots it
+        return (f"root=live:CDLABEL={live_label} rd.live.image rd.live.dir=/{live_media_path} "
+                f"rd.live.squashimg=filesystem.squashfs rd.live.overlay {tail}")
+    return f"boot=casper live-media-path=/{live_media_path} {tail}"
+
+
+def live_auto_inputs(live_label: str = "") -> list[tuple[str, str]]:
+    """What the host types on the live serial console: log in, then run the seed's install.sh."""
+    trigger = f"\n{live_trigger_command()}\n"
+    if live_label:
+        return [(DRACUT_LIVE_LOGIN_PROMPT, LIVE_USER + "\n"), (LIVE_PASSWORD_PROMPT, DRACUT_LIVE_PASSWORD + "\n"),
+                (DRACUT_LIVE_SHELL_PROMPT, trigger)]
+    return [(LIVE_LOGIN_PROMPT, LIVE_USER + "\n"), (LIVE_PASSWORD_PROMPT, "\n"), (LIVE_SHELL_PROMPT, trigger)]
 
 
 def render_install_script(vm_name: str, vm: dict[str, Any], keys: list[str], live_media_path: str) -> str:
@@ -117,9 +151,14 @@ for f in /usr/share/icons/hicolor/256x256/apps/*.png /usr/share/icons/hicolor/*/
     [ -f "$f" ] && ICON=$f && break
 done
 [ -n "$ICON" ]
+# distinst sets the time zone with `rm /etc/timezone` first: 26.04 has no such file and that rm fails
+# the whole install (2026-12-13). The live system is the image being copied: without the file, the zone
+# is set below in the chroot instead.
+TZ_ARGS=(--tz {q(timezone)})
+[ -e /etc/timezone ] || TZ_ARGS=()
 # the password is replaced by the hash below; distinst only takes plain text
 distinst -s {media}/filesystem.squashfs -r {media}/filesystem.manifest-remove \\
-    -h {q(hostname)} -k {q(keyboard)} -l {q(locale)} --tz {q(timezone)} \\
+    -h {q(hostname)} -k {q(keyboard)} -l {q(locale)} "${{TZ_ARGS[@]}}" \\
     -b $DISK -t "$DISK:gpt" \\
     -n "$DISK:primary:start:1024M:fat32:mount=/boot/efi:flags=esp" \\
     -n "$DISK:primary:1024M:end:ext4:mount=/" \\
@@ -141,6 +180,10 @@ done
 rm -f $T/etc/resolv.conf
 [ -e $T/etc/resolv.conf.vmctl ] && mv $T/etc/resolv.conf.vmctl $T/etc/resolv.conf
 chroot $T usermod -p {q(password_hash)} {q(username)}
+if [ ${{#TZ_ARGS[@]}} -eq 0 ]; then
+    [ -e $T/usr/share/zoneinfo/{timezone} ]
+    ln -sf /usr/share/zoneinfo/{timezone} $T/etc/localtime
+fi
 echo '{username} ALL=(ALL) NOPASSWD: ALL' > $T/etc/sudoers.d/vmctl-{username}
 chmod 0440 $T/etc/sudoers.d/vmctl-{username}
 install -d -m 700 $T/home/{username}/.ssh
