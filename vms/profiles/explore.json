@@ -726,7 +726,7 @@
       "notes": "Linux Mint Debian Edition 7 (Debian 13 base) live with Cinnamon. Manual: its live-installer has no answer file or automatic mode; install from the live session. SHA-256 from the Mint mirror's sha256sum.txt."
     },
     "mx-linux-xfce": {
-      "name": "MX Linux 25.3 Xfce",
+      "name": "MX Linux 25.4 Xfce",
       "meta": {
         "slug": "mx-linux",
         "family": "debian",
@@ -734,12 +734,12 @@
         "release_model": "stable",
         "status": "manual",
         "manual": "live",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
-      "iso": "isos/MX-25.3_Xfce_x64.iso",
-      "iso_url": "https://ftp.fau.de/mxlinux-cd/MX/Final/Xfce/MX-25.3_Xfce_x64.iso",
-      "iso_size": 2927624192,
-      "iso_sha256": "25b5ce20caeee1b0e50507291df5ac8a8211b1b9999d8dd7416da9b66ed9fbf9",
+      "iso": "isos/MX-25.4_Xfce_x64.iso",
+      "iso_url": "https://ftp.fau.de/mxlinux-cd/MX/Final/Xfce/MX-25.4_Xfce_x64.iso",
+      "iso_size": 2795870208,
+      "iso_sha256": "578e63acfdc1a4bea1499bdc5188039a8fd7c9fc088c28cad72f26a9b142561f",
       "disk": {
         "path": "artifacts/mx-linux-xfce/disk.qcow2",
         "size": "32G",
@@ -781,7 +781,7 @@
         }
       },
       "usb_tablet": true,
-      "notes": "MX Linux 25.3 (Debian 13 base, Xfce) live. Manual: the MX installer (minstall) has no unattended mode; install from the live session. SHA-256 from the vendor's .sha256 next to the ISO."
+      "notes": "MX Linux 25.4 (Debian 13 base, Xfce) live. Manual: the MX installer (minstall) has no unattended mode; install from the live session. SHA-256 from the vendor's .sha256 next to the ISO."
     },
     "solus-budgie": {
       "name": "Solus Budgie",

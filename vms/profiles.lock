@@ -1444,9 +1444,14 @@
       ]
     },
     "mx-linux-xfce": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:463480d5efaa90aa25371831f6da1ad4a32e2d9718431883c0880fb3421f95ce",
+      "version": "1.0.1",
+      "fingerprint": "sha256:3e01c759309476f4fc1594402e4b6d2e645682077c618ac2ae810017a8798089",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-21",
+          "note": "MX 25.4: 25.3 taken off the mirrors (ISO links 2026-12-21), vendor SHA-256"
+        },
         {
           "version": "1.0.0",
           "date": "2026-10-01",
