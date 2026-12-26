@@ -13,6 +13,7 @@ tools/tour/
 ├── clips/*.mjs      the clips: their cues (en/it text) and what happens on screen
 ├── build.py         host: subtitles (.srt), MP4 with both subtitle tracks, phone preview, review frames
 ├── narrate.py       host: the voice (XTTS-v2), one MP4 with an Italian and an English track
+├── spoken.py        what the voice says instead of what is written: the pronunciation table (a copy, see its header)
 ├── tts_cues.py      runs in the XTTS venv: one WAV per cue and language, cached by text
 ├── publish.py       host: the narrated clips -> docs/media/tour/ (media branch) + tour.json
 ├── setup-tts.sh     host: the XTTS venv under artifacts/tts/
@@ -117,7 +118,7 @@ reads every cue in both languages. A sentence starts with its subtitle; where it
 cue, the last frame of the cue is held (both languages share one video, so the longer one wins).
 The WAVs are cached by text and voice: after a correction only the changed sentences are spoken again.
 
-What the subtitles write and the voice should say differently is `spoken()` in `narrate.py`
+What the subtitles write and the voice should say differently is `spoken()` in `spoken.py`
 (the `SPOKEN` table plus, for Italian, every number, dotted version and file name spelled out in
 words: `24.04` -> "ventiquattro punto zero quattro", `setup.sh` -> "setup punto esse acca"), and
 full stops are dropped everywhere, also before a closing quote or bracket: XTTS read a
