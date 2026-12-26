@@ -51,6 +51,8 @@ class SpokenTests(unittest.TestCase):
         self.assertEqual(narrate.spoken("zpool list e zfs list, la .zfs, con -r e -nv, colonna CKSUM, uno spare.", "it"),
                          "zeta pool list e zeta effe esse list, la punto zeta effe esse, con meno erre e meno enne vu, colonna checksum, uno spèr,")
         self.assertEqual(narrate.spoken("Un vdev, un mirror, gli slot sul bus.", "it"), "Un vidèv, un mìrror, gli slot sul bas,")
+        self.assertEqual(narrate.spoken("lsblk, colonna DISKS, mkfs, fstab e il db.", "it"),
+                         "elle esse blok, colonna disks, make effe esse, effe esse tab e il di bi,")
         self.assertEqual(narrate.spoken("Un Service NodePort, due services.", "it"), "Un sèrvis NodePort, due sèrvisis,")
         self.assertEqual(narrate.spoken("Un Secret per MariaDB.", "it"), "Un sìcret per maria di bi,")
         self.assertEqual(narrate.spoken("Un container, tre containers.", "it"), "Un contèinar, tre contèinar,")

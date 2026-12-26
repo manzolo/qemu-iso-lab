@@ -49,7 +49,9 @@ SPOKEN = {
            (r"\bzpool\b", "zeta pool"), (r"(?<![\w.])zfs\b", "zeta effe esse"), (r"\.zfs\b", "punto zeta effe esse"),
            (r"(?<![\w-])-nv\b", "meno enne vu"), (r"(?<![\w-])-r\b", "meno erre"), (r"(?<![\w-])-i\b", "meno i"),
            (r"/srv/web\b", "slash esse erre vu slash web"), (r"\bCKSUM\b", "checksum"), (r"\bRAIDZ\b", "raid zeta"),
-           (r"\bvdevs?\b", "vidèv"), (r"\bmirror\b", "mìrror"), (r"\bbus\b", "bas"),  # sample A, chosen by ear (2026-10-07) (r"\blsblk\b", "elle esse blok"), (r"\bDISKS\b", "disks"), (r"\bmkfs\b", "make effe esse"), (r"\bfstab\b", "effe esse tab"), (r"\bdb\b", "di bi"),
+           (r"\bvdevs?\b", "vidèv"), (r"\bmirror\b", "mìrror"), (r"\bbus\b", "bas"),  # sample A, chosen by ear (2026-10-07)
+           # These five sat inside the comment above, so they never ran until 2026-12-26.
+           (r"\blsblk\b", "elle esse blok"), (r"\bDISKS\b", "disks"), (r"\bmkfs\b", "make effe esse"), (r"\bfstab\b", "effe esse tab"), (r"\bdb\b", "di bi"),
            (r"\b[Cc]ontainers?\b", "contèinar"), (r"\bundo\b", "andù"), (r"\b[Ss]ecrets\b", "sìcrets"), (r"\b[Ss]ecret\b", "sìcret"), (r"\bMariaDB\b", "maria di bi"),  # Manzolo, 2026-10-07
            (r"\b[Ss]ervices\b", "sèrvisis"), (r"\b[Ss]ervice\b", "sèrvis"),  # Kubernetes' Service, as an Italian says the English word (Manzolo, 2026-10-07)
            (r"\bspare\b", "spèr"), (r"\bscrub\b", "scràb"), (r"\bresilver\b", "risìlver"),
