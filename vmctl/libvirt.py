@@ -70,7 +70,7 @@ USB_CONTROLLER_MODELS = {"qemu-xhci": "qemu-xhci", "nec-usb-xhci": "nec-xhci", "
                          "ich9-usb-ehci1": "ich9-ehci1", "piix3-usb-uhci": "piix3-uhci"}
 
 
-def usb_controller_model(vm):
+def usb_controller_model(vm: dict[str, Any]) -> str:
     """The libvirt model of the controller under the tablet; it must be one the guest can drive.
 
     Windows 7 RTM and XP have no xHCI driver: on qemu-xhci the tablet is not there, the pointer falls
@@ -84,7 +84,7 @@ def usb_controller_model(vm):
     return USB_CONTROLLER_MODELS[controller]
 
 
-def add_usb_controllers(devices, vm):
+def add_usb_controllers(devices: ET.Element, vm: dict[str, Any]) -> None:
     """The controller under the tablet; builtin on q35 is the ICH9 set QEMU's -usb puts at 00:1d.
 
     The EHCI sits on function 7 and needs its UHCI companions: alone, libvirt places it on function 7
