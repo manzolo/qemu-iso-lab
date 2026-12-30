@@ -15,12 +15,18 @@ The config.xml is rendered from the ``network_lab`` topology (:mod:`vmctl.netlab
 ``vtnet0`` (slirp, DHCP), LAN on ``vtnet1`` (segment, static), Unbound, automatic outbound NAT,
 the web GUI + SSH reachable from the WAN side (that is the host, on plain QEMU) and NAT port
 forwards to the LAN members that the router profile exposes with ``hostfwd``.
+
+Netgate publishes no offline ISO after 2.7.2. ``pfsense_config.upgrade_to`` takes the installed
+system further, in place, from Netgate's signed repositories: the installer leaves an rc.d script
+that climbs one offered branch per boot (2.7.2 -> 2.8.1 -> 2.9.2) and, once there, removes itself,
+prints its own token and powers off. Without the key the router stays on 2.7.2 and needs no network.
 """
 from __future__ import annotations
 
 import base64
 import hashlib
 import html
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -30,6 +36,11 @@ from vmctl.errors import VMError
 
 BOOTSTRAP_COMPLETE_TOKEN = "==> pfSense installation complete!"
 BOOTSTRAP_FAILED_TOKEN = "==> pfSense installation FAILED"
+UPGRADE_COMPLETE_TOKEN = "==> pfSense upgrade complete!"
+UPGRADE_FAILED_TOKEN = "==> pfSense upgrade FAILED"
+BOOT_CRASH_TEXT = "PHP ERROR: Type: 1,"  # rc.bootup died: no menu, no rc.d, nothing would ever print a token
+UPGRADE_SCRIPT = "/usr/local/etc/rc.d/vmctl_upgrade.sh"
+INSTALLED_VERSION = "2.7.2"
 SHUTDOWN_GRACE_SEC = 120
 CONFIG_VERSION = "23.3"  # config.xml schema written by pfSense CE 2.7.2
 RC_LOCAL_MARKER = "bsdinstall script /etc/installerconfig"
@@ -37,6 +48,7 @@ BSDINSTALL_UMOUNT_NEEDLE = 'bsdinstall umount\nif [ "$ZFSBOOT_DISKS" ]; then'
 BSDINSTALL_UMOUNT_PATCH = 'bsdinstall umount || [ -n "$ZFSBOOT_DISKS" ]\nif [ "$ZFSBOOT_DISKS" ]; then'
 INSTALL_ISO_NAME = "install.iso"
 CD_DRIVE_ID = "pfcd0"
+FIRST_RULE_TRACKER = 1770000001  # pfSense uses the creation time; any unique number will do
 
 
 def pfsense_config(vm: dict[str, Any]) -> dict[str, Any] | None:
@@ -46,6 +58,18 @@ def pfsense_config(vm: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(cfg, dict):
         raise VMError("Invalid pfsense_config: expected object")
     return cfg
+
+
+def upgrade_target(cfg: dict[str, Any]) -> str | None:
+    """The release to climb to after the 2.7.2 install, or None (missing, null or empty: stay on 2.7.2)."""
+    target = str(cfg.get("upgrade_to") or "").strip()
+    if not target or target == INSTALLED_VERSION:
+        return None
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", target):
+        raise VMError(f"pfsense_config.upgrade_to: expected a release such as 2.9.2, got '{target}'")
+    if tuple(map(int, target.split("."))) < tuple(map(int, INSTALLED_VERSION.split("."))):
+        raise VMError(f"pfsense_config.upgrade_to: {target} is older than the installed {INSTALLED_VERSION}")
+    return target
 
 
 def pfsense_artifact_dir(vm: dict[str, Any]) -> Path:
@@ -75,13 +99,18 @@ def _e(text: Any) -> str:
     return html.escape(str(text), quote=False)
 
 
-def _filter_rule(interface: str, descr: str, source: str, destination: str, protocol: str = "tcp", ipprotocol: str = "inet") -> str:
+def _filter_rule(tracker: int, interface: str, descr: str, source: str, destination: str, protocol: str | None = None,
+                 ipprotocol: str = "inet") -> str:
+    """One pass rule. *tracker* must be unique: without any, the upgrade to pfSense 2.9.2 dies in
+    ``fix_config_artifacts()`` at the first boot (``str_increment()`` of an empty string)."""
+    protocol_xml = f"      <protocol>{protocol}</protocol>\n" if protocol else ""
     return (
         "    <rule>\n"
+        f"      <tracker>{tracker}</tracker>\n"
         "      <type>pass</type>\n"
         f"      <interface>{interface}</interface>\n"
         f"      <ipprotocol>{ipprotocol}</ipprotocol>\n"
-        f"      <protocol>{protocol}</protocol>\n"
+        f"{protocol_xml}"
         f"      <source>{source}</source>\n"
         f"      <destination>{destination}</destination>\n"
         f"      <descr>{_e(descr)}</descr>\n"
@@ -120,16 +149,14 @@ def render_config_xml(vm_name: str, vm: dict[str, Any], top: dict[str, Any], pas
         "    </rule>\n"
         for fwd in top["forwards"]
     )
-    wan_admin = "".join(
-        _filter_rule("wan", f"vmctl: {what} from the WAN side (the host)", "<any/>", f"<network>wanip</network><port>{port}</port>")
-        for what, port in (("web GUI", 80), ("SSH", 22))
-    )
-    lan_rules = (
-        _filter_rule("lan", "Default allow LAN to any rule", "<network>lan</network>", "<any/>", protocol="any")
-        .replace("      <protocol>any</protocol>\n", "")
-        + _filter_rule("lan", "Default allow LAN IPv6 to any rule", "<network>lan</network>", "<any/>", protocol="any", ipprotocol="inet6")
-        .replace("      <protocol>any</protocol>\n", "")
-    )
+    wan_net, lan_net = "<network>wanip</network>", "<network>lan</network>"
+    first = FIRST_RULE_TRACKER
+    filter_rules = "".join((
+        _filter_rule(first, "wan", "vmctl: web GUI from the WAN side (the host)", "<any/>", f"{wan_net}<port>80</port>", "tcp"),
+        _filter_rule(first + 1, "wan", "vmctl: SSH from the WAN side (the host)", "<any/>", f"{wan_net}<port>22</port>", "tcp"),
+        _filter_rule(first + 2, "lan", "Default allow LAN to any rule", lan_net, "<any/>"),
+        _filter_rule(first + 3, "lan", "Default allow LAN IPv6 to any rule", lan_net, "<any/>", ipprotocol="inet6"),
+    ))
     return f"""<?xml version="1.0"?>
 <pfsense>
   <version>{CONFIG_VERSION}</version>
@@ -258,7 +285,7 @@ def render_config_xml(vm_name: str, vm: dict[str, Any], top: dict[str, Any], pas
     </outbound>
 {nat_rules}  </nat>
   <filter>
-{wan_admin}{lan_rules}    <separator>
+{filter_rules}    <separator>
       <lan/>
     </separator>
   </filter>
@@ -374,10 +401,96 @@ def render_config_xml(vm_name: str, vm: dict[str, Any], top: dict[str, Any], pas
 """
 
 
-def render_installerconfig(config_xml: str) -> str:
+UPGRADE_SCRIPT_TEMPLATE = r"""#!/bin/sh
+# vmctl: upgrade this router in place to pfSense CE @TARGET@, one offered branch per boot.
+# pfSense runs rc.d/*.sh at the end of every boot, and again when the WAN address changes: hence the lock.
+[ "$1" = start ] || exit 0
+[ -n "$VMCTL_LOCKED" ] || exec env VMCTL_LOCKED=1 lockf -s -k -t 0 /tmp/vmctl-upgrade.lock "$0" start
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+target=@TARGET@
+state=/var/db/vmctl
+log=$state/upgrade.log
+mkdir -p $state
+
+# The first boot of a new install has its console on the video only: write to the serial port as well.
+say() { echo "$*" > /dev/console; echo "$*" > /dev/cuau0; } 2>/dev/null
+finish() { rm -f "$0"; sync; say "$1"; shutdown -p now; exit 0; }
+fail() { say "vmctl: $1"; say "$(tail -n 30 $log 2>/dev/null)"; finish "@FAILED@"; }
+
+# Wait, 15 minutes at most, for pfSense's own work: the previous stage goes on after the reboot (packages,
+# cleanup), and both the boot and a change of branch start an update check that rewrites the branch files.
+# ("now": without it that job is the daily one, asleep for hours.)
+settle() {
+    n=0
+    while [ -e /var/run/booting ] || [ -e /conf/needs_package_sync ] || [ -e /conf/needs_package_sync_after_reboot ] \
+          || pgrep -qf "pfSense-upgrade|pfSense-repoc|update_pkg_metadata now"; do
+        n=$((n + 1)); [ $n -le 180 ] || fail "the boot or the previous stage never ended"
+        sleep 5
+    done
+}
+settle
+
+current=$(cut -d- -f1 /etc/version)
+[ "$current" != "$target" ] || finish "@COMPLETE@"
+[ "$(cat $state/upgrading-from 2>/dev/null)" != "$current" ] || fail "still on $current after an upgrade"
+
+# What the web GUI does when a branch is chosen, with the lowest release above the current one.
+cat > /tmp/vmctl-branch.php <<'PHP'
+<?php
+require_once("config.inc"); require_once("pkg-utils.inc"); require_once("util.inc");
+// Not the plain pfSense-repoc: 2.8.1 calls it with -N, which names the files differently and drops the
+// others, so a branch saved from the plain form points to nothing and pfSense falls back to the default.
+update_repos();
+$best = null; $offered = [];
+foreach (pkg_list_repos() as $repo) {
+    $offered[] = trim($repo['descr']);
+    if (!preg_match('/^pfSense CE (\d+\.\d+\.\d+)\b/', trim($repo['descr']), $m)) { continue; }
+    if (version_compare($m[1], $argv[1], '<=') || version_compare($m[1], $argv[2], '>')) { continue; }
+    if ($best === null || version_compare($m[1], $best[0], '<')) { $best = [$m[1], $repo]; }
+}
+if ($best === null) { fwrite(STDERR, "offered: " . implode(", ", $offered) . "\n"); exit(1); }
+config_set_path('system/pkg_repo_conf_path', $best[1]['path']);
+write_config("vmctl: branch " . $best[0]);
+pkg_switch_repo(g_get('pkg_repos_path'), $best[1]['name']);
+$active = readlink("/usr/local/etc/pkg/repos/pfSense.conf");
+if ($active !== $best[1]['path']) { fwrite(STDERR, "active: $active, wanted: {$best[1]['path']}\n"); exit(1); }
+file_put_contents($argv[3], $best[0]);
+PHP
+echo "$current" > $state/upgrading-from
+i=0
+while :; do
+    if php /tmp/vmctl-branch.php "$current" "$target" $state/next >> $log 2>&1; then
+        [ $i -gt 0 ] || say "vmctl: upgrading pfSense $current to $(cat $state/next) (target $target)"
+        sync
+        sleep 3
+        settle
+        # Its exit status is 0 even when it could not read the branches: only the announced reboot counts.
+        pfSense-upgrade -4 -y >> $log 2>&1
+        tail -n 5 $log | grep -q "Rebooting in" && break
+    fi
+    i=$((i + 1)); [ $i -lt 10 ] || fail "no upgrade from $current towards $target after $i attempts (is there a network?)"
+    sleep 15
+done
+sleep 600
+fail "pfSense-upgrade announced a reboot that never came"
+"""
+
+
+def render_upgrade_script(target: str) -> str:
+    return (UPGRADE_SCRIPT_TEMPLATE.replace("@TARGET@", target)
+            .replace("@COMPLETE@", UPGRADE_COMPLETE_TOKEN).replace("@FAILED@", UPGRADE_FAILED_TOKEN))
+
+
+def render_installerconfig(config_xml: str, upgrade_to: str | None = None) -> str:
     """``bsdinstall script`` file: ZFS on the virtio disk, BIOS boot, then our config.xml in /cf/conf."""
     if "VMCTL_PFSENSE_CONFIG" in config_xml:
         raise VMError("config.xml must not contain the heredoc delimiter")
+    upgrade = ""
+    if upgrade_to:
+        # bsdinstall splits this file at every line that starts with "#!": the script's own must not.
+        shebang, body = render_upgrade_script(upgrade_to).split("\n", 1)
+        upgrade = (f"{{ echo '{shebang}'; cat <<'VMCTL_PFSENSE_UPGRADE'\n{body}VMCTL_PFSENSE_UPGRADE\n}} > {UPGRADE_SCRIPT}\n"
+                   f"chmod 755 {UPGRADE_SCRIPT}\n")
     return f"""# pfSense CE 2.7.2: bsdinstall script, empty VirtIO disk, BIOS + ZFS (rendered by vmctl).
 export DISTRIBUTIONS="base.txz"
 export BSDINSTALL_DISTDIR="/usr/freebsd-dist"
@@ -412,7 +525,7 @@ cat > /cf/conf/config.xml <<'VMCTL_PFSENSE_CONFIG'
 chmod 600 /cf/conf/config.xml
 mkdir -p /var/db/vmctl
 touch /var/db/vmctl/installed
-sync
+{upgrade}sync
 """
 
 
@@ -455,16 +568,17 @@ def install_iso_path(vm: dict[str, Any]) -> Path:
     return pfsense_artifact_dir(vm) / INSTALL_ISO_NAME
 
 
-def _stamp(source_iso: Path, config_xml: str) -> str:
+def _stamp(source_iso: Path, installerconfig: str) -> str:
     st = source_iso.stat()
-    return f"{source_iso.resolve()}\n{st.st_size}\n{st.st_mtime_ns}\n{hashlib.sha256(config_xml.encode()).hexdigest()}\n"
+    return f"{source_iso.resolve()}\n{st.st_size}\n{st.st_mtime_ns}\n{hashlib.sha256(installerconfig.encode()).hexdigest()}\n"
 
 
 def ensure_install_iso(vm_name: str, vm: dict[str, Any], source_iso: Path, config_xml: str, dry_run: bool = False) -> Path:
     """The per-VM unattended ISO under ``artifacts/<vm>/pfsense/``, rebuilt when the source ISO or the config changes."""
+    installerconfig = render_installerconfig(config_xml, upgrade_target(pfsense_config(vm) or {}))
     dest = install_iso_path(vm)
     stamp_path = dest.with_name(dest.name + ".source")
-    stamp = _stamp(source_iso, config_xml) if source_iso.is_file() else None
+    stamp = _stamp(source_iso, installerconfig) if source_iso.is_file() else None
     if dest.is_file() and stamp is not None and stamp_path.is_file() and stamp_path.read_text(encoding="utf-8") == stamp:
         ui.print_status("ok", f"Unattended pfSense ISO ready: {ui.pretty_path(dest)}")
         return dest
@@ -490,7 +604,7 @@ def ensure_install_iso(vm_name: str, vm: dict[str, Any], source_iso: Path, confi
             raise VMError("Incompatible ISO: this flow needs the offline pfSense CE 2.7.2 installer (rc.local runs bsdinstall script)")
         bsdinstall_script.write_text(patch_bsdinstall_script(bsdinstall_script.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
         bsdinstall_script.chmod(0o755)
-        (work / "installerconfig").write_text(render_installerconfig(config_xml), encoding="utf-8")
+        (work / "installerconfig").write_text(installerconfig, encoding="utf-8")
         (work / "installerconfig").chmod(0o600)
         (work / "rc.local").write_text(render_rc_local(), encoding="utf-8")
         (work / "rc.local").chmod(0o755)

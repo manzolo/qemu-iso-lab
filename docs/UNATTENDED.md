@@ -632,6 +632,33 @@ a `.source` stamp of source ISO + config hash):
    installation complete!` on `/dev/cuau0`, `shutdown -p now`**, in that order;
    on failure `==> pfSense installation FAILED` plus the bsdinstall log, then
    the same power-off so the host fails fast instead of waiting for the timeout.
+6. Only with `pfsense_config.upgrade_to` (the tracked profile says `2.9.2`): the VM
+   boots again from its disk and climbs to that release, see below.
+
+### pfSense: `upgrade_to`
+
+CE 2.7.2 is the last release with an offline ISO; the later ones come from the
+Netgate Installer (account and network needed) or as an in-place upgrade. The
+second road can be scripted. `installerconfig` leaves
+`/usr/local/etc/rc.d/vmctl_upgrade.sh`, which pfSense runs at the end of every
+boot. Each time, once the previous stage has finished its own work, the script
+picks the lowest branch offered above the current release (what *System > Update*
+does), waits for the update check that this change starts by itself (it rewrites the
+branch files under `pfSense-upgrade`), runs `pfSense-upgrade -4 -y`, and pfSense
+reboots: 2.7.2 -> 2.8.1 -> 2.9.2. The exit status of `pfSense-upgrade` is 0 even
+when it did nothing, so only the reboot it announces counts; otherwise the script
+tries again, ten times at most. At the target it removes itself, then `sync`,
+`==> pfSense upgrade complete!`, power off. Ten vain attempts or the same release
+twice in a row end with `==> pfSense upgrade FAILED` and the log on the console;
+a PHP crash during the boot stops the wait too (`artifacts/<vm>/logs/upgrade-serial.log`).
+
+- `"pfsense_config": { "upgrade_to": null }` in `local.json` stays on 2.7.2 and
+  needs no network.
+- Every filter rule in the rendered `config.xml` has a unique `<tracker>`.
+  Without one, 2.9.2 dies converting the configuration at its first boot
+  (`str_increment(): Argument #1 ($string) must not be empty`, called by
+  `fix_config_artifacts()`): the version is right, but there is no menu, no
+  interface and no GUI. 2.7.2 and 2.8.1 do not mind.
 
 There is no SSH post-install: the account (`pfsense_config.username`, bcrypt
 hash of the password, the project's public key) and every rule are in the

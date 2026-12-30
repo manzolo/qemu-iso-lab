@@ -2,7 +2,7 @@
   "_comment": "Network lab (ported from kvm-lab): pfSense router, Pi-hole DNS/DHCP and a Lubuntu client on the isolated segment lab-lan. Install with `vmctl lab install`, run with `vmctl lab up`. The topology lives once, in pfsense-lab.network_lab; the members point at it with gateway_vm. On plain QEMU the host reaches the lab through the router's WAN port forwards (hostfwd below + NAT rules in the rendered config.xml); after `vmctl export-libvirt` the segment is the libvirt network lab-lan with the host on 192.168.0.254.",
   "vms": {
     "pfsense-lab": {
-      "name": "pfSense CE 2.7.2 (network lab router)",
+      "name": "pfSense CE 2.9.2 (network lab router)",
       "meta": {
         "slug": "pfsense",
         "family": "bsd",
@@ -12,8 +12,8 @@
         "groups": [
           "netlab"
         ],
-        "verified": "2026-09-26",
-        "version": "1.0.1"
+        "verified": "2026-12-30",
+        "version": "2.0.0"
       },
       "iso": "isos/pfSense-CE-2.7.2-RELEASE-amd64.iso",
       "disk": {
@@ -78,13 +78,14 @@
           ]
         }
       },
-      "notes": "Unattended pfSense via bootstrap-pfsense: the offline CE 2.7.2 installer is scripted (bsdinstall, ZFS on vtbd0, BIOS) and the whole config.xml is rendered from network_lab. vmctl downloads pfSense-CE-2.7.2-RELEASE-amd64.iso.gz from Netgate's mirror (or, when that does not answer, the copy on archive.org), checks it against the hash Netgate publishes (iso_archive.sha256) and unpacks the ISO (iso_sha256); an ISO of your own still wins when 'iso' points at it in local.json. WAN = vtnet0 (slirp, DHCP), LAN = vtnet1 (segment lab-lan, 192.168.0.1). From the host: web GUI http://127.0.0.1:8080/ (WAN rules allow GUI + SSH from the WAN side), SSH 127.0.0.1:2237; 8081/2238/2239 are NAT forwards to Pi-hole web and to the members' SSH. Not a Linux guest: no ssh_provision post-install, the account below is created by the installer.",
+      "notes": "Unattended pfSense via bootstrap-pfsense: the offline CE 2.7.2 installer is scripted (bsdinstall, ZFS on vtbd0, BIOS) and the whole config.xml is rendered from network_lab. Netgate publishes no offline ISO after 2.7.2, so pfsense_config.upgrade_to then takes the installed router to 2.9.2 in place, from Netgate's signed repositories (2.7.2 -> 2.8.1 -> 2.9.2, a few reboots, needs the network); set it to null in local.json to stay on 2.7.2, which installs offline. vmctl downloads pfSense-CE-2.7.2-RELEASE-amd64.iso.gz from Netgate's mirror (or, when that does not answer, the copy on archive.org), checks it against the hash Netgate publishes (iso_archive.sha256) and unpacks the ISO (iso_sha256); an ISO of your own still wins when 'iso' points at it in local.json. WAN = vtnet0 (slirp, DHCP), LAN = vtnet1 (segment lab-lan, 192.168.0.1). From the host: web GUI http://127.0.0.1:8080/ (WAN rules allow GUI + SSH from the WAN side), SSH 127.0.0.1:2237; 8081/2238/2239 are NAT forwards to Pi-hole web and to the members' SSH. Not a Linux guest: no ssh_provision post-install, the account below is created by the installer.",
       "ssh_provision": {
         "hostname": "firewall",
         "user": "lab",
         "ssh_host_port": 2237
       },
       "pfsense_config": {
+        "upgrade_to": "2.9.2",
         "username": "lab",
         "password": "lab",
         "timezone": "UTC"

@@ -2751,6 +2751,9 @@ def cmd_bootstrap_pfsense(args: argparse.Namespace) -> int:
                 f"pfSense bsdinstall reported a failure (the installer log follows the token in {ui.pretty_path(serial_log)})"
             ) from exc
         raise
+    target = pfsense.upgrade_target(pfsense.pfsense_config(vm) or {})
+    if target is not None:
+        upgrade_pfsense(args, vm, target, allow_missing_disk=args.dry_run and not disk_exists)
     vmstate.complete_install(args.vm, "bootstrap-pfsense", vm, dry_run=args.dry_run)
     ui.print_status("ok", f"Installation complete for VM '{args.vm}'")
     router_user = str((pfsense.pfsense_config(vm) or {}).get("username"))
@@ -2759,6 +2762,32 @@ def cmd_bootstrap_pfsense(args: argparse.Namespace) -> int:
         ui.print_note(f"Web GUI once started: {scheme}://127.0.0.1:{host_port}/  (user {router_user} or admin)")
     ui.print_note(f"Start it with: vmctl start {args.vm} --headless --background   (or: vmctl lab up)")
     return 0
+
+
+def upgrade_pfsense(args: argparse.Namespace, vm: dict[str, Any], target: str, allow_missing_disk: bool = False) -> None:
+    """Boot the fresh router from its disk and wait while its rc.d script climbs to *target* (several reboots)."""
+    ui.print_header(f"Upgrade pfSense {pfsense.INSTALLED_VERSION} -> {target}: {args.vm}")
+    ui.print_note("In place, from Netgate's repositories: it needs the network and reboots by itself between the stages.")
+    upgrade_args = qemu.common_args(
+        vm, None, dry_run=args.dry_run, accel=automation_accel(vm), headless=True, serial_stdio=True,
+        allow_missing_disk=allow_missing_disk, enable_clipboard=False,
+    )
+    serial_log = runtime.resolve_path(f"artifacts/{args.vm}/logs/upgrade-serial.log")
+    try:
+        qemu.run_and_expect(
+            upgrade_args,
+            expected_text=pfsense.UPGRADE_COMPLETE_TOKEN,
+            timeout_sec=getattr(args, "timeout", 1800),
+            dry_run=args.dry_run,
+            log_path=serial_log,
+            exit_grace_sec=pfsense.SHUTDOWN_GRACE_SEC,
+            fail_on=(pfsense.UPGRADE_FAILED_TOKEN, pfsense.BOOT_CRASH_TEXT),
+        )
+    except VMError as exc:
+        raise VMError(
+            f"The upgrade to pfSense {target} did not complete (serial log: {ui.pretty_path(serial_log)}). To stay on "
+            f"{pfsense.INSTALLED_VERSION}, which installs offline, set pfsense_config.upgrade_to to null in local.json.\n{exc}"
+        ) from exc
 
 
 def reactos_source_iso(vm_name: str, vm: dict[str, Any], dry_run: bool = False) -> Path:

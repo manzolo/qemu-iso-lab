@@ -14,6 +14,7 @@ import vmctl.kickstart  # noqa: E402
 import vmctl.netlab  # noqa: E402
 import vmctl.nixos  # noqa: E402
 import vmctl.pearos  # noqa: E402
+import vmctl.pfsense  # noqa: E402
 import vmctl.preseed  # noqa: E402
 import vmctl.reactos  # noqa: E402
 import vmctl.state  # noqa: E402
@@ -157,7 +158,7 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
         # The other flavour series, first run of the night of 2026-09-28/29 (tools/gen_ubuntu_flavors.py).
         verified_flavours_0929 = set("""arch-2019 arch-2022 arch-2026 kubuntu-20.04 lubuntu-20.04 edubuntu-8.04 edubuntu-10.04 edubuntu-14.04 edubuntu-26.04 kubuntu-8.04 kubuntu-10.04 kubuntu-14.04 kubuntu-16.04 kubuntu-18.04 kubuntu-22.04 kubuntu-26.04 lubuntu-14.04 lubuntu-16.04 lubuntu-18.04 lubuntu-22.04 lubuntu-26.04 ubuntu-budgie-18.04 ubuntu-budgie-20.04 ubuntu-budgie-22.04 ubuntu-budgie-26.04 ubuntu-cinnamon-26.04 ubuntu-mate-16.04 ubuntu-mate-18.04 ubuntu-mate-20.04 ubuntu-mate-22.04 ubuntu-mate-26.04 ubuntu-unity-26.04""".split())
         verified_flavours_0929 |= {"haiku", "arch-2014", "slackware-15.0", "slackware-14.0", "slackware-14.1", "slackware-14.2", "slackware-13.37", "slackware-13.0"}
-        verified_1230 = {"kali", "freebsd"}  # Kali 2026.4 netinst, FreeBSD 14.5
+        verified_1230 = {"kali", "freebsd", "pfsense-lab"}  # Kali 2026.4 netinst, FreeBSD 14.5, pfSense 2.9.2
         verified_1213 = {"popos-26.04"}  # 26.04: dracut live media, the warp/pop-os login, distinst without /etc/timezone
         verified_1212 = {"centos-stream-10"}  # 1.0.5: the vendor's "latest" boot ISO (docs/ISO_CHECKSUMS.md), kickstart + SSH checks live
         verified_1001 = {"arch-omarchy-nvidia", "xubuntu-12.04", "edubuntu-12.04", "lubuntu-12.04", "kubuntu-12.04"}  # the desktop check on Omarchy, the stale precise Release on 12.04
@@ -412,6 +413,7 @@ class RepositoryProfileCatalogTests(unittest.TestCase):
         # a local-only pfSense ISO and the Ubuntu 22.04.5 ISO with a public URL for the members.
         router = cfg["vms"]["pfsense-lab"]
         self.assertEqual(router["pfsense_config"]["username"], "lab")
+        self.assertIn(vmctl.pfsense.upgrade_target(router["pfsense_config"]), router["name"])
         self.assertEqual(router["firmware"]["type"], "bios")
         # Netgate's mirror has the .iso.gz and its hash: the archive is pinned, then the ISO.
         self.assertTrue(router["iso_url"].endswith("pfSense-CE-2.7.2-RELEASE-amd64.iso.gz"))

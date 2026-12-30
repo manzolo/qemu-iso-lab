@@ -42,8 +42,8 @@ From zero to virt-manager in one line: `vmctl lab clean && vmctl lab install --e
 | The two legacy pfSense block rules recovered from the old firewall (`192.168.1.50:22`, disabled test rule) | Not carried over: only the default LAN allow rules, the WAN admin rules and the NAT forwards |
 | pfSense `blockpriv`/`blockbogons` on the WAN | Off: the WAN is always a private virtual network here, and it is how the host reaches the GUI |
 
-Everything else is the same: pfSense CE 2.7.2 from the local offline ISO (ZFS,
-BIOS, scripted `bsdinstall`), Pi-hole v6 from the official installer with a
+Everything else is the same: pfSense CE from the offline 2.7.2 ISO (ZFS, BIOS,
+scripted `bsdinstall`; here it then upgrades itself to 2.9.2), Pi-hole v6 from the official installer with a
 pre-seeded `pihole.toml` (OpenDNS upstreams, StevenBlack list, local records,
 DHCP `.150`-`.199` for 24 h, domain `qlan`), Lubuntu from Ubuntu Server 22.04.5
 + `lubuntu-desktop` with SDDM autologin and the `shared` host folder on the
@@ -121,7 +121,9 @@ with `installerconfig`, `rc.local` and a patched `bsdinstall/script` grafted in
 by `growisofs -M`; the VM boots BIOS with the disk first and the CD second,
 `bsdinstall` installs ZFS on `vtbd0` and drops the rendered `config.xml` in
 `/cf/conf`, then the serial console prints `==> pfSense installation complete!`
-and the guest powers off.
+and the guest powers off. The router then boots from its disk and upgrades itself in
+place to `pfsense_config.upgrade_to` (2.9.2, by way of 2.8.1): it needs the
+network, and `null` in `local.json` stays on 2.7.2.
 
 ### Linux members (Ubuntu autoinstall + `network_lab` hook)
 

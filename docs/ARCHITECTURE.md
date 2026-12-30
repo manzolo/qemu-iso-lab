@@ -105,7 +105,7 @@ produces isolated per-VM artifacts.
 | `libvirt.py`              | ~195  | `export-libvirt`/`unexport-libvirt`: domain XML from the profile, segment networks, NVRAM-preserving undefine. |
 | `report.py`               | ~347  | `check-vms --report`: self-contained HTML matrix report, QMP screenshots to PNG. |
 | `netlab.py`               | ~447  | Network lab topology (`network_lab`), netplan/Pi-hole rendering, SSH hook, `vmctl lab` helpers. |
-| `pfsense.py`              | ~534  | pfSense CE scripted install: config.xml render, ISO graft (`growisofs -M`), CD args. |
+| `pfsense.py`              | ~631  | pfSense CE scripted install: config.xml render, ISO graft (`growisofs -M`), CD args, in-place upgrade script. |
 | `lifecycle.py`            | ~717  | All other `cmd_*` handlers + background-VM tracking.            |
 | `cli.py`                  | ~181  | `build_parser`, `dispatch_internal`, `main`. Wires it together. |
 

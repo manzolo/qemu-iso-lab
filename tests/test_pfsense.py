@@ -2,6 +2,7 @@ import argparse
 import base64
 import json
 import shutil
+import subprocess
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -115,6 +116,10 @@ class PfsenseRenderTests(PfsenseLabBase):
         self.assertTrue(all(r.findtext("type") == "pass" for r in wan_rules))
         lan_rules = [r for r in root.findall("filter/rule") if r.findtext("interface") == "lan"]
         self.assertEqual({r.findtext("ipprotocol") for r in lan_rules}, {"inet", "inet6"})
+        self.assertEqual([r.find("protocol") for r in lan_rules], [None, None])  # any protocol
+        trackers = [r.findtext("tracker") or "" for r in root.findall("filter/rule")]
+        self.assertTrue(all(t.isdigit() for t in trackers), trackers)  # pfSense 2.9.2 does not boot without
+        self.assertEqual(len(set(trackers)), 4)
 
     def test_config_xml_without_keys_and_with_dns_falling_back_to_the_router(self):
         del self.lab["dns"]
@@ -192,6 +197,97 @@ class PfsenseRenderTests(PfsenseLabBase):
             mutate(broken)
             with self.subTest(), self.assertRaises(vmctl.errors.VMError):
                 vmctl.pfsense.check_profile("router", broken)
+
+
+class PfsenseUpgradeTests(PfsenseLabBase):
+    def test_target_is_optional_and_checked(self):
+        for cfg in ({}, {"upgrade_to": None}, {"upgrade_to": ""}, {"upgrade_to": "2.7.2"}):
+            with self.subTest(cfg=cfg):
+                self.assertIsNone(vmctl.pfsense.upgrade_target(cfg))
+        self.assertEqual(vmctl.pfsense.upgrade_target({"upgrade_to": "2.9.2"}), "2.9.2")
+        for bad in ("2.9", "latest", "2.6.0", "2.9.2; reboot"):
+            with self.subTest(bad=bad), self.assertRaises(vmctl.errors.VMError):
+                vmctl.pfsense.upgrade_target({"upgrade_to": bad})
+
+    def test_installerconfig_leaves_the_upgrade_script_only_on_request(self):
+        plain = vmctl.pfsense.render_installerconfig("<pfsense/>\n")
+        self.assertNotIn("vmctl_upgrade", plain)
+        text = vmctl.pfsense.render_installerconfig("<pfsense/>\n", "2.9.2")
+        # bsdinstall cuts the file at every "#!" line: preamble, then one post-install script.
+        self.assertEqual([line for line in text.splitlines() if line.startswith("#!")], ["#!/bin/sh"])
+        block = text[text.index("{ echo '#!/bin/sh'"):text.index("chmod 755 /usr/local/etc")]
+        target = self.root / "written.sh"
+        subprocess.run(["sh", "-c", block.replace("/usr/local/etc/rc.d/vmctl_upgrade.sh", str(target))], check=True)
+        script = target.read_text()
+        self.assertEqual(script, vmctl.pfsense.render_upgrade_script("2.9.2"))
+        self.assertNotIn("@", script)
+        self.assertIn("chmod 755 /usr/local/etc/rc.d/vmctl_upgrade.sh\nsync\n", text)
+
+    def run_upgrade_script(self, version, *, branch=0, busy=0, before=None, arg="start"):
+        """The guest script on this host: pfSense's commands are stubs that log their name."""
+        box = self.root / "box"
+        shutil.rmtree(box, ignore_errors=True)
+        (box / "bin").mkdir(parents=True)
+        (box / "state").mkdir()
+        (box / "version").write_text(f"{version}-RELEASE\n")
+        if before:
+            (box / "state/upgrading-from").write_text(f"{before}\n")
+        stubs = {"lockf": 'shift 5; exec "$@"', "pgrep": "exit 1", "shutdown": "", "sleep": "", "sync": "",
+                 "php": f'[ {branch} = 0 ] && printf 2.8.1 > "$4"; exit {branch}',
+                 # As the real one: exit 0 whether it upgraded or not.
+                 "pfSense-upgrade": f"[ $(grep -c pfSense-upgrade {box}/calls) -gt {busy} ] && echo 'Rebooting in 10 seconds.' "
+                                    "|| echo 'failed to update the repository settings!!!'"}
+        for name, body in stubs.items():
+            stub = box / "bin" / name
+            stub.write_text(f'#!/bin/sh\necho {name} >> {box}/calls\n{body}\n')
+            stub.chmod(0o755)
+        text = vmctl.pfsense.render_upgrade_script("2.9.2")
+        for old, new in (("PATH=/sbin:/bin:", f"PATH={box}/bin:/sbin:/bin:"), ("> /dev/console", f">> {box}/console"), ("> /dev/cuau0", f">> {box}/serial"),
+                         ("/etc/version", f"{box}/version"), ("state=/var/db/vmctl", f"state={box}/state"),
+                         ("/tmp/vmctl-branch.php", f"{box}/branch.php"), ("exec env", f"exec env PATH={box}/bin:$PATH")):
+            self.assertIn(old, text)
+            text = text.replace(old, new)
+        script = box / "vmctl_upgrade.sh"
+        script.write_text(text)
+        script.chmod(0o755)
+        subprocess.run(["sh", str(script), arg], check=True, timeout=30, stdout=subprocess.DEVNULL)
+        read = lambda name: (box / name).read_text() if (box / name).exists() else ""  # noqa: E731
+        self.assertEqual(read("console"), read("serial"))
+        return read("console"), read("calls").split(), script.exists()
+
+    def test_script_at_the_target_removes_itself_and_powers_off(self):
+        console, calls, still_there = self.run_upgrade_script("2.9.2", before="2.8.1")
+        self.assertIn(vmctl.pfsense.UPGRADE_COMPLETE_TOKEN, console)
+        self.assertNotIn("pfSense-upgrade", calls)
+        self.assertLess(calls.index("sync"), calls.index("shutdown"))
+        self.assertFalse(still_there)
+
+    def test_script_below_the_target_upgrades_one_branch(self):
+        console, calls, _ = self.run_upgrade_script("2.7.2")
+        self.assertIn("vmctl: upgrading pfSense 2.7.2 to 2.8.1 (target 2.9.2)", console)
+        self.assertEqual(calls.count("pfSense-upgrade"), 1)
+
+    def test_script_retries_until_the_reboot_is_announced(self):
+        console, calls, _ = self.run_upgrade_script("2.7.2", busy=2)
+        self.assertEqual(calls.count("pfSense-upgrade"), 3)
+        self.assertEqual(calls.count("php"), 3)  # the branch is chosen again every time
+        self.assertEqual(console.count("vmctl: upgrading"), 1)
+        self.assertNotIn("after 10 attempts", console)
+
+    def test_script_fails_instead_of_looping(self):
+        cases = {"after 10 attempts": {"version": "2.7.2", "branch": 1}, "still on 2.8.1": {"version": "2.8.1", "before": "2.8.1"},
+                 "failed to update the repository settings": {"version": "2.7.2", "busy": 99}}
+        for expected, kwargs in cases.items():
+            with self.subTest(expected):
+                console, calls, still_there = self.run_upgrade_script(**kwargs)
+                self.assertIn(expected, console)
+                self.assertIn(vmctl.pfsense.UPGRADE_FAILED_TOKEN, console)
+                self.assertNotIn(vmctl.pfsense.UPGRADE_COMPLETE_TOKEN, console)
+                self.assertEqual(calls[-1], "shutdown")
+                self.assertFalse(still_there)
+
+    def test_script_ignores_anything_but_start(self):
+        self.assertEqual(self.run_upgrade_script("2.7.2", arg="stop"), ("", [], True))
 
 
 class PfsenseIsoBuildTests(PfsenseLabBase):
@@ -295,6 +391,43 @@ class PfsenseBootstrapTests(PfsenseLabBase):
         self.assertEqual(run_and_expect.call_args.kwargs["expected_text"], vmctl.pfsense.BOOTSTRAP_COMPLETE_TOKEN)
         self.assertEqual(run_and_expect.call_args.kwargs["timeout_sec"], 900)
         self.assertEqual(run_and_expect.call_args.kwargs["exit_grace_sec"], vmctl.pfsense.SHUTDOWN_GRACE_SEC)
+
+    def bootstrap_with_upgrade(self, results):
+        self.lab["router"]["pfsense_config"]["upgrade_to"] = "2.9.2"
+        self.write_extra_profile("lab.json", {"vms": self.lab})
+        (self.root / "isos").mkdir()
+        (self.root / "isos/router.iso").write_bytes(b"x")
+        args = argparse.Namespace(vm="router", timeout=900, dry_run=False)
+        with mock.patch.object(vmctl.lifecycle, "ensure_vm_disk"), \
+             mock.patch.object(vmctl.pfsense, "render_config_xml", return_value="<pfsense/>"), \
+             mock.patch.object(vmctl.pfsense, "ensure_install_iso", return_value=self.root / "i.iso"), \
+             mock.patch.object(vmctl.qemu, "common_args", side_effect=lambda *a, **k: ["qemu"]) as common_args, \
+             mock.patch.object(vmctl.qemu, "run_and_expect", side_effect=results) as run_and_expect, \
+             mock.patch.object(vmctl.vmstate, "complete_install") as complete, \
+             mock.patch.object(vmctl.cloud_init, "_authorized_keys_for_vm", return_value=[]):
+            try:
+                self.vmctl.cmd_bootstrap_pfsense(args)
+                error = ""
+            except vmctl.errors.VMError as exc:
+                error = str(exc)
+        return common_args, run_and_expect, complete, error
+
+    def test_cmd_bootstrap_pfsense_upgrades_from_the_disk_when_asked(self):
+        common_args, run_and_expect, complete, error = self.bootstrap_with_upgrade([None, None])
+        self.assertEqual(error, "")
+        self.assertEqual(run_and_expect.call_count, 2)
+        second = run_and_expect.call_args
+        self.assertEqual(second.args[0], ["qemu"])  # no CD
+        self.assertEqual(second.kwargs["expected_text"], vmctl.pfsense.UPGRADE_COMPLETE_TOKEN)
+        self.assertEqual(second.kwargs["fail_on"], (vmctl.pfsense.UPGRADE_FAILED_TOKEN, "PHP ERROR: Type: 1,"))
+        self.assertNotIn("no_reboot", common_args.call_args.kwargs)  # the stages reboot
+        complete.assert_called_once()
+
+    def test_a_failed_upgrade_is_not_a_complete_install(self):
+        _, _, complete, error = self.bootstrap_with_upgrade([None, vmctl.errors.VMError("boom")])
+        self.assertIn("upgrade_to to null", error)
+        self.assertIn("boom", error)
+        complete.assert_not_called()
 
     def test_cmd_bootstrap_pfsense_explains_a_missing_iso_and_tolerates_it_in_dry_run(self):
         args = argparse.Namespace(vm="router", timeout=900, dry_run=False)

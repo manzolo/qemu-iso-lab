@@ -1683,9 +1683,14 @@
       ]
     },
     "pfsense-lab": {
-      "version": "1.0.1",
-      "fingerprint": "sha256:0f870ca71aa8156f5da4f5cca3801cba69bb18203396268645e2ef4105dc42c4",
+      "version": "2.0.0",
+      "fingerprint": "sha256:341ac1f814d7895ff7d8323000e8a5330dbfa7a81550d4e2aedec55f40d8a2dc",
       "history": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-30",
+          "note": "pfSense CE 2.9.2: the 2.7.2 install then upgrades itself in place (upgrade_to), unique tracker on every filter rule"
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-30",
