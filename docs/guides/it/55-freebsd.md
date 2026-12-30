@@ -1,6 +1,6 @@
 # FreeBSD unattended
 
-`freebsd` installa la disc1 pubblica di FreeBSD 14.3 su BIOS/pc con disco
+`freebsd` installa la disc1 pubblica di FreeBSD 14.5 su BIOS/pc con disco
 virtio UFS. Servono `xorriso` e `growisofs` sull'host. La ricetta crea `lab`/`lab`,
 sudo, la chiave SSH del progetto e il login seriale. SSH usa `127.0.0.1:2271`.
 

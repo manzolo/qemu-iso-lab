@@ -1,6 +1,6 @@
 # FreeBSD unattended
 
-`freebsd` installs the public FreeBSD 14.3 disc1 on BIOS/pc with a virtio
+`freebsd` installs the public FreeBSD 14.5 disc1 on BIOS/pc with a virtio
 UFS disk. Install `xorriso` and `growisofs` on the host. The recipe creates `lab`/`lab`,
 sudo, the project SSH key and a serial login. SSH uses `127.0.0.1:2271`.
 

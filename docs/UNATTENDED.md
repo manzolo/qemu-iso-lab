@@ -1529,7 +1529,7 @@ vmctl check-vms slackware-15.0 --restore --report --record
 
 ## FreeBSD disc1 (`bootstrap-freebsd`)
 
-`freebsd` uses the vendor FreeBSD 14.3 disc1, BIOS/pc, UFS on `vtbd0`,
+`freebsd` uses the vendor FreeBSD 14.5 disc1, BIOS/pc, UFS on `vtbd0`,
 virtio networking (`vtnet0`) and SSH port 2271. The manual `freebsd-installer` profile is separate.
 The [bsdinstall manual](https://man.freebsd.org/cgi/man.cgi?query=bsdinstall&sektion=8&manpath=FreeBSD+14.0-RELEASE+and+Ports)
 documents `/etc/installerconfig`: a partition/distribution preamble and a chroot script.

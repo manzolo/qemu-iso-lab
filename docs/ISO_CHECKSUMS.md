@@ -33,7 +33,7 @@ on 2026-10-07 (not a locally invented pin).
 | `fedora-silverblue` | `Fedora-Silverblue-ostree-x86_64-44-1.7.iso` | [Manifest](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Silverblue/x86_64/iso/Fedora-Silverblue-44-1.7-x86_64-CHECKSUM) |
 | `fedora-workstation` | `Fedora-Workstation-Live-42-1.1.x86_64.iso` | [Manifest](https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/42/Workstation/x86_64/iso/Fedora-Workstation-42-1.1-x86_64-CHECKSUM) |
 | `fedora-xfce` | `Fedora-Xfce-Live-42-1.1.x86_64.iso` | [Manifest](https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/42/Spins/x86_64/iso/Fedora-Spins-42-1.1-x86_64-CHECKSUM) |
-| `freebsd-installer` | `FreeBSD-14.3-RELEASE-amd64-disc1.iso` | [Manifest](http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/amd64/ISO-IMAGES/14.3/CHECKSUM.SHA256-FreeBSD-14.3-RELEASE-amd64) |
+| `freebsd-installer` | `FreeBSD-14.5-RELEASE-amd64-disc1.iso` | [Manifest](https://download.freebsd.org/releases/ISO-IMAGES/14.5/CHECKSUM.SHA256-FreeBSD-14.5-RELEASE-amd64) |
 | `redox` | `redox_desktop_x86_64_2024-09-07_1225_livedisk.iso` (from its `.iso.zst`) | [SHA256SUM](https://static.redox-os.org/releases/0.9.0/x86_64/SHA256SUM), hash of the `.zst` archive in `iso_archive.sha256` |
 | `kali-live` | `kali-linux-2026.4-live-amd64.iso` | [Manifest](https://cdimage.kali.org/kali-2026.4/SHA256SUMS) |
 | `kde-neon-user` | `neon-user-desk-20261025-1825.iso` | [Vendor .sha256sum](https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.sha256sum) (retrieved 2026-11-05: the dated `desktop/<stamp>/` directories are gone, images now live under `desktop/user/current/`) |
@@ -168,10 +168,10 @@ MISSING void-live-x86_64-20250202-xfce.iso
 
 ## Batch B: FreeBSD
 
-`freebsd` reuses the vendor-pinned FreeBSD 14.3 disc1 and SHA-256
-`f564822bc72d420d1e1a6faacb72f6056d828fcf539dfafd52e08503ef5fab68`
-from the [release manifest](http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/amd64/ISO-IMAGES/14.3/CHECKSUM.SHA256-FreeBSD-14.3-RELEASE-amd64),
-re-fetched and matched on 2026-09-14, as already recorded for the manual `freebsd-installer` profile. Generated install media carry no vendor hash.
+`freebsd` reuses the vendor-pinned FreeBSD 14.5 disc1 and SHA-256
+`a7f360c8dbd4727a8d3213ac85f6eb9b51ee4ed2577a2c31aaebbcae3d921d56`
+from the [release manifest](https://download.freebsd.org/releases/ISO-IMAGES/14.5/CHECKSUM.SHA256-FreeBSD-14.5-RELEASE-amd64),
+retrieved on 2026-12-30 (14.3 left the mirrors for an archive host that did not answer), as already recorded for the manual `freebsd-installer` profile. Generated install media carry no vendor hash.
 
 ## Archives: pfSense CE and ReactOS (2026-09-26)
 

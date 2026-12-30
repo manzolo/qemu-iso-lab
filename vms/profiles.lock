@@ -879,9 +879,14 @@
       ]
     },
     "freebsd": {
-      "version": "1.0.1",
-      "fingerprint": "sha256:4f055dfbff698d261facb460102330c2b9eb118fd8a21e52da1c35a38e1691da",
+      "version": "1.0.2",
+      "fingerprint": "sha256:e0b890bccda90fad4018be4f0e5c1d4c0c23ec08df98ac780a80ea99a8d6a697",
       "history": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-30",
+          "note": "FreeBSD 14.5: 14.3 left the mirrors and its archive host does not answer (ISO links 2026-12-28), vendor SHA-256"
+        },
         {
           "version": "1.0.1",
           "date": "2026-10-01",
@@ -895,9 +900,14 @@
       ]
     },
     "freebsd-installer": {
-      "version": "1.0.1",
-      "fingerprint": "sha256:6230c5cbd0d84ddd34dad0c1671d776a2a095390157552bc5587632b5f651b5c",
+      "version": "1.0.2",
+      "fingerprint": "sha256:765a86d814b97a9bb38386e45f796bae0623505e135eed7f8e9993a1d59eeedb",
       "history": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-30",
+          "note": "FreeBSD 14.5: 14.3 left the mirrors and its archive host does not answer (ISO links 2026-12-28), vendor SHA-256"
+        },
         {
           "version": "1.0.1",
           "date": "2026-10-01",

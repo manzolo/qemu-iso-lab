@@ -1,7 +1,7 @@
 {
   "vms": {
     "freebsd": {
-      "name": "FreeBSD 14.3 unattended",
+      "name": "FreeBSD 14.5 unattended",
       "meta": {
         "slug": "freebsd",
         "family": "bsd",
@@ -11,11 +11,11 @@
         "groups": [
           "smoke"
         ],
-        "verified": "2026-09-26",
-        "version": "1.0.1"
+        "verified": "2026-12-30",
+        "version": "1.0.2"
       },
-      "iso": "isos/FreeBSD-14.3-RELEASE-amd64-disc1.iso",
-      "iso_url": "http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/amd64/ISO-IMAGES/14.3/FreeBSD-14.3-RELEASE-amd64-disc1.iso",
+      "iso": "isos/FreeBSD-14.5-RELEASE-amd64-disc1.iso",
+      "iso_url": "https://download.freebsd.org/releases/ISO-IMAGES/14.5/FreeBSD-14.5-RELEASE-amd64-disc1.iso",
       "disk": {
         "path": "artifacts/freebsd/disk.qcow2",
         "size": "24G",
@@ -49,7 +49,7 @@
         }
       },
       "usb_tablet": true,
-      "iso_sha256": "f564822bc72d420d1e1a6faacb72f6056d828fcf539dfafd52e08503ef5fab68",
+      "iso_sha256": "a7f360c8dbd4727a8d3213ac85f6eb9b51ee4ed2577a2c31aaebbcae3d921d56",
       "ssh_provision": {
         "user": "lab",
         "ssh_host_port": 2271,
