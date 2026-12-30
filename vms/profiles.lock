@@ -1008,9 +1008,14 @@
       ]
     },
     "kali": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:0f5e65ceebac5369900be4986b4944401c3d4e7c7ddc5499c9458311d1721311",
+      "version": "1.0.1",
+      "fingerprint": "sha256:66b6af057e0145b4ae1e17a3882401f41879e2ba7e1dca2c4cf3d11f53bef740",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-30",
+          "note": "Kali 2026.4 netinst: 2026.2 left the mirror (ISO links 2026-12-28), vendor SHA-256"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",
@@ -1019,9 +1024,14 @@
       ]
     },
     "kali-live": {
-      "version": "1.0.3",
-      "fingerprint": "sha256:0148f3ee283b946090b76018685f2b3c83b650ea1729053ebacbddde0c20a3f0",
+      "version": "1.0.4",
+      "fingerprint": "sha256:5a058c6e438669dfa171ca7a77cc8c6c8ed68f01775bcaaf02915f395d012cf9",
       "history": [
+        {
+          "version": "1.0.4",
+          "date": "2026-12-30",
+          "note": "Kali 2026.4 live: 2026.2 left the mirror, still a torrent only"
+        },
         {
           "version": "1.0.3",
           "date": "2026-10-01",
@@ -1663,9 +1673,14 @@
       ]
     },
     "pfsense-lab": {
-      "version": "1.0.0",
-      "fingerprint": "sha256:54258fd7763aa5f85701ce4ca47aafc38893eed516c46fc46dcb8c177812d45e",
+      "version": "1.0.1",
+      "fingerprint": "sha256:0f870ca71aa8156f5da4f5cca3801cba69bb18203396268645e2ef4105dc42c4",
       "history": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-30",
+          "note": "archive.org as a second source: Netgate's file hosts do not answer; same vendor SHA-256"
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-27",

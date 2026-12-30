@@ -804,11 +804,11 @@
         "groups": [
           "kali"
         ],
-        "verified": "2026-09-26",
-        "version": "1.0.0"
+        "verified": "2026-12-30",
+        "version": "1.0.1"
       },
-      "iso": "isos/kali-linux-2026.2-installer-netinst-amd64.iso",
-      "iso_url": "https://cdimage.kali.org/kali-2026.2/kali-linux-2026.2-installer-netinst-amd64.iso",
+      "iso": "isos/kali-linux-2026.4-installer-netinst-amd64.iso",
+      "iso_url": "https://cdimage.kali.org/kali-2026.4/kali-linux-2026.4-installer-netinst-amd64.iso",
       "disk": {
         "path": "artifacts/kali/disk.qcow2",
         "size": "50G",
@@ -925,7 +925,7 @@
           "~/bin/verify-desktop --user \"{{user}}\" --service display-manager.service --package-manager dpkg --package kali-desktop-xfce --process xfce4-session"
         ]
       },
-      "iso_sha256": "d32f929dacc48134a31461a09f2160d13ad1d26b820cee920446813ca979b39b",
+      "iso_sha256": "8ea71439566a95a8eee88ee169ecef7e2b570c96d9298ee49a891c5256980006",
       "guest_agent": true,
       "notes": "Kali netinst preseed uses the vendor Xfce task selection and kali-rolling mirror, LightDM autologin and serial getty. Verification requires kali-desktop-xfce, an active local session and xfce4-session. Experimental until a clean live PASS; repository or mirror failures must be recorded, never bypassed."
     }

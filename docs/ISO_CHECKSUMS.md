@@ -35,7 +35,7 @@ on 2026-10-07 (not a locally invented pin).
 | `fedora-xfce` | `Fedora-Xfce-Live-42-1.1.x86_64.iso` | [Manifest](https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/42/Spins/x86_64/iso/Fedora-Spins-42-1.1-x86_64-CHECKSUM) |
 | `freebsd-installer` | `FreeBSD-14.3-RELEASE-amd64-disc1.iso` | [Manifest](http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/amd64/ISO-IMAGES/14.3/CHECKSUM.SHA256-FreeBSD-14.3-RELEASE-amd64) |
 | `redox` | `redox_desktop_x86_64_2024-09-07_1225_livedisk.iso` (from its `.iso.zst`) | [SHA256SUM](https://static.redox-os.org/releases/0.9.0/x86_64/SHA256SUM), hash of the `.zst` archive in `iso_archive.sha256` |
-| `kali-live` | `kali-linux-2026.2-live-amd64.iso` | [Manifest](https://cdimage.kali.org/kali-2026.2/SHA256SUMS) |
+| `kali-live` | `kali-linux-2026.4-live-amd64.iso` | [Manifest](https://cdimage.kali.org/kali-2026.4/SHA256SUMS) |
 | `kde-neon-user` | `neon-user-desk-20261025-1825.iso` | [Vendor .sha256sum](https://files.kde.org/neon/images/desktop/user/current/neon-user-desk-20261025-1825.sha256sum) (retrieved 2026-11-05: the dated `desktop/<stamp>/` directories are gone, images now live under `desktop/user/current/`) |
 | `kubuntu-24.04` | `ubuntu-24.04.4-live-server-amd64.iso` | [Manifest](https://releases.ubuntu.com/24.04.4/SHA256SUMS) |
 | `linuxmint-cinnamon` | `linuxmint-22.3-cinnamon-64bit.iso` | [Manifest](https://mirrors.edge.kernel.org/linuxmint/stable/22.3/sha256sum.txt) |
@@ -162,7 +162,7 @@ MISSING void-live-x86_64-20250202-xfce.iso
 
 - `fedora-kinoite`: `Fedora-Kinoite-ostree-x86_64-44-1.7.iso`, SHA-256 `4a944312b4e861ab625fd9786957174ef122a8a406bbb54caba7665e0d9f0e92`. [Vendor signed CHECKSUM](https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Kinoite/x86_64/iso/Fedora-Kinoite-44-1.7-x86_64-CHECKSUM), retrieved 2026-09-13 (signature supplied by vendor; not independently verified here).
 
-- `kali`: `kali-linux-2026.2-installer-netinst-amd64.iso`, SHA-256 `d32f929dacc48134a31461a09f2160d13ad1d26b820cee920446813ca979b39b`. [Vendor SHA256SUMS](https://cdimage.kali.org/kali-2026.2/SHA256SUMS); fetched through current/SHA256SUMS on 2026-09-13. [Official preseed examples](https://www.kali.org/docs/general-use/kali-preseeding/) and [Xfce answer file](https://gitlab.com/kalilinux/recipes/kali-preseed-examples/-/blob/main/xfce-default.cfg) provide the task selection and mirror.
+- `kali`: `kali-linux-2026.4-installer-netinst-amd64.iso`, SHA-256 `8ea71439566a95a8eee88ee169ecef7e2b570c96d9298ee49a891c5256980006`. [Vendor SHA256SUMS](https://cdimage.kali.org/kali-2026.4/SHA256SUMS), retrieved 2026-12-30, its signature verified with the 2025 key of the Kali archive keyring. [Official preseed examples](https://www.kali.org/docs/general-use/kali-preseeding/) and [Xfce answer file](https://gitlab.com/kalilinux/recipes/kali-preseed-examples/-/blob/main/xfce-default.cfg) provide the task selection and mirror.
 
 - `centos-stream-10`: since 2026-12-12 (profile 1.0.5) the vendor's fixed name `CentOS-Stream-10-latest-x86_64-boot.iso`, with no static hash: `iso_sha256_url` reads the vendor's [per-file SHA256SUM](https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-latest-x86_64-boot.iso.SHA256SUM) on every use, pins the download to it and replaces a cached ISO the vendor has superseded, as for openSUSE's `-Current.iso`. The dated composes it replaces left the mirror every three to four weeks and broke the weekly link check each time (20260914.0 before 2026-10-01, 20260930.0 before 2026-10-12, 20261013.0 before 2026-10-26, 20261103.0 before 2026-11-30, 20261130.0 before 2026-12-12). A static hash must never be attached to `latest`: it would hold only until the next compose.
 
@@ -183,6 +183,9 @@ The ISO's `iso_sha256`, `441005f79ea0c155bc4b830a2b4207f8c0804cf7b075d2a6489c0a1
 (874,672,128 bytes), is derived: it is the hash of that vendor-verified archive once decompressed,
 and it matched the ISO the maintainer had used for every live pfSense run.
 `vmctl` checks the archive against the vendor hash before unpacking, then the ISO against its own.
+Since 2026-12-30 (profile 1.0.1) a second source follows Netgate's, whose file hosts did not answer from
+2026-12-21 on: the [copy on archive.org](https://archive.org/details/pfSense-CE-iso-2.7.2-RELEASE-amd64)
+of the same archive, held to the same vendor hash.
 
 
 ## Hobby systems (2026-09-26)
